@@ -466,6 +466,15 @@ subject, give the script's output a name, and say what the link opens.
    - The checker flags both forms: `mirror-pair` (adjacent short sentences with a swapped word pair, no "but"/"while") and `group-tail` (a sentence of eight words or fewer opening on Both, Each, Either or All three). Measured: 0.01 per 1000 words of human prose for each, against 0.14 and 0.3 on a generated docs site.
    - It differs from 27u's obvious-inverse tail by length: both halves are full sentences built on the same frame, often with a word pair (likely/unlikely, small/large, less/more) swapped.
 
+27aa. **A numbered series with missing members.** [structural] A paragraph opens "The third" or "The seventh" and the reader never met the first and second, or a list of unnamed items runs on in paragraphs with no frame saying what it lists. The checker flags the ordinal gap (`ordinal-gap`) and three or more paragraphs opening on the same words (`parallel-openers`). It can't tell what the series is a series of: say that in the first paragraph ("Training on game video raises seven problems"), then number every member or none.
+   - Before: "The next challenge is that we capture frames inside a running game. ... The third is size. ... The fourth is how the video gets read."
+   - After: "Capturing training video raises four problems. First, we capture inside a running game. Second, depth and normals are large. Third, ..."
+   - Fix by changing the structure: a numbered series gets an intro that names it, or becomes a real list.
+
+27ab. **Undefined terms in a closing list.** [discourse] A closing bullet list leans on a coined word the body never introduced: "a demo of the leak and our leak test." The author knows the term, the reader doesn't. The checker flags a possessive or quoted term in the final list that the body never uses, or mentions once with no definition (`undefined-closing-term`). A term the body defines under another name slips past, so read the closing list as a stranger would.
+   - Before: "A demo of the leak and our leak test."
+   - After: "A demo of how the encoder leaks the next scene into the frames before a cut, and the test we use to measure it."
+
 ## Overcorrection
 
 The failure mode on the other side. These read worse than the AI tells they

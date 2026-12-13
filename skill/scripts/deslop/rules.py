@@ -362,6 +362,27 @@ FRESH_SUBJECT_BREAK = frozenset(
     "nonetheless nevertheless hence accordingly there here".split()
 )
 
+# ordinal paragraph openers ("The third is ...", "Fourth, ...", "The 5th ..."):
+# a paragraph that opens on an ordinal promises the ones before it. rare in
+# human prose without a first and second; common in model-written lists
+# dressed as paragraphs.
+ORDINALS = {w: i for i, w in enumerate(
+    "first second third fourth fifth sixth seventh eighth ninth tenth".split(), 1)}
+ORDINAL_OPENER = re.compile(
+    r"^(?:the\s+)?(first(?:ly)?|second(?:ly)?|third(?:ly)?|fourth|fifth|sixth|seventh|eighth|ninth|tenth|next|\d{1,2}(?:st|nd|rd|th))\b", I)
+
+# staccato run: 4+ consecutive short declaratives (9 words or fewer, one at
+# seven or fewer). monotone-rhythm only sees sentences of 8+ words.
+STACCATO_MAX = 9
+STACCATO_RUN = 4
+
+# undefined terms in a closing list: words that a trailing bullet list leans
+# on ("our leak test") but the body never introduced.
+CLOSING_STOP = frozenset(
+    "a an the and or of to in on for with from by at as is are was were be it its their our my your this that these those "
+    "which who we i you they what how why when where about into over under than then also not no".split())
+CLOSING_DEF_CUE = re.compile(r"\(|[\"\u201c]|\bcalled\b|\bknown as\b|\bmeans?\b|\bi\.e\.|\bdefined\b|:|\u2014|\bis (?:a|an|the)\b", I)
+
 # afterthought tail (tells.md 27u): a sentence of seven words or fewer,
 # not the first in its paragraph, opening on a word that points back at
 # the sentence before ("It resumes later."). inline code counts as one
@@ -493,7 +514,7 @@ FACT_DENSE_PER_100W = 25
 CODE_PATH = re.compile(r"`[\w.-]*/[\w./-]*\.[A-Za-z]{1,5}`")
 
 FIX_SCOPE = {
-    "paragraph": {"monotone-rhythm", "fresh-subjects", "number-dense-sentence", "number-dense-paragraph",
+    "paragraph": {"monotone-rhythm", "staccato-run", "ordinal-gap", "parallel-openers", "undefined-closing-term", "fresh-subjects", "number-dense-sentence", "number-dense-paragraph",
                   "fact-dense-paragraph", "afterthought-tail", "pointer-tail", "mirror-pair", "group-tail",
                   "symmetric-bullets", "italic-subtitle", "tagline-subtitle", "pr-results-table", "pr-untracked-open-item"},
     "document": {"colon-splice", "semicolon-chain", "authorless", "no-hedges", "flat-rhythm", "dash-budget",

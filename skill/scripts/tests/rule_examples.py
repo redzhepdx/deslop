@@ -23,14 +23,15 @@ FILL = [
 
 
 def filler(words: int) -> str:
-    out, n, i = [], 0, 0
+    out, n, i, k = [], 0, 0, 0
     while n < words:
-        s = FILL[i % len(FILL)]
+        s = FILL[(i + k) % len(FILL)]
         out.append(s)
         n += len(s.split())
         i += 1
         if i % 5 == 0:
             out.append("\n\n")
+            k += 1  # rotate the cycle, so paragraphs don't open alike
     return " ".join(out)
 
 
@@ -125,6 +126,14 @@ EXAMPLES = {
     "number-dense-paragraph": ("Membership was 1402 in 2023 and 1876 in 2024.", "Membership grew by about a third over two years."),
     "monotone-rhythm": ("The pool opens for lap swim at six each morning. Families get the shallow end from ten until noon. The swim team books every lane after school ends. Evening classes fill the deep end on weekday nights.",
                         "Lap swim starts at six. Families get the shallow end from ten until noon, then the swim team takes every lane once school lets out and keeps it until the evening classes arrive. After that it's quiet."),
+    "staccato-run": ("The bus ran late. Rain fell hard. Nobody minded much. The driver waved. We all got home.",
+                     "The bus ran late because rain flooded the underpass on Elm. Nobody minded much. The driver waved. By nine we were all home."),
+    "ordinal-gap": ("The depot opens at six and the first bus leaves soon after.\n\nThe third shift handles the late runs, which end near midnight.",
+                    "First, the early shift opens the depot at six and sends out the buses.\n\nThe second shift covers the afternoon peak.\n\nThird, the late runs end near midnight."),
+    "parallel-openers": ("The first is the north depot, which opens at six.\n\nThe second is the east depot, which opens at seven.\n\nThe third is the south depot, which opens at eight.",
+                         "The north depot opens at six.\n\nEast opens at seven. The south depot follows an hour later."),
+    "undefined-closing-term": ("The shed lends tools to members on weekends. A volunteer logs each loan in a ledger by the door.\n\nThe talk covers:\n\n- A demo of the loan log and our drift check.",
+                               "The shed lends tools to members on weekends. A volunteer logs each loan in a ledger by the door.\n\nThe talk covers:\n\n- A demo of the loan log and how a volunteer fills it."),
     "fresh-subjects": ("A volunteer opens the shed at eight. The first borrower usually shows up by quarter past. An inventory sheet hangs by the door. The drill set goes out most weekends.",
                        "A volunteer opens the shed at eight. Borrowers start arriving soon after. Most weekends the drill set goes out first."),
     "table-restated": ("| branch | loans |\n| --- | --- |\n| east | 4,210 |\n\nThe east branch lent 4,210 books.", "| branch | loans |\n| --- | --- |\n| east | 4,210 |\n\nThe east branch lent the most books."),
