@@ -22,6 +22,12 @@ from . import text as T
 from .text import Doc, Block, sentences, sentence_lengths
 
 
+def _code_share(sentence: str) -> float:
+    """share of a sentence that is inline code (code spans are masked as runs of spaces)."""
+    masked = sum(len(m) for m in re.findall(r" {3,}", sentence))
+    return masked / max(len(sentence), 1)
+
+
 @dataclass
 class Finding:
     rule: str
@@ -480,7 +486,7 @@ class Detector:
         for b in blocks:
             if b.kind != "paragraph":
                 continue
-            lens = sentence_lengths(b.text)
+            lens = [99 if _code_share(t) > 0.4 else len(t.split()) for t in sentences(b.text)]
             n = R.STACCATO_RUN
             for i in range(len(lens) - n + 1):
                 win = lens[i:i + n]

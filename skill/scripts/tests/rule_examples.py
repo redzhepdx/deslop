@@ -127,7 +127,7 @@ EXAMPLES = {
     "monotone-rhythm": ("The pool opens for lap swim at six each morning. Families get the shallow end from ten until noon. The swim team books every lane after school ends. Evening classes fill the deep end on weekday nights.",
                         "Lap swim starts at six. Families get the shallow end from ten until noon, then the swim team takes every lane once school lets out and keeps it until the evening classes arrive. After that it's quiet."),
     "staccato-run": ("The bus ran late. Rain fell hard. Nobody minded much. The driver waved. We all got home.",
-                     "The bus ran late because rain flooded the underpass on Elm. Nobody minded much. The driver waved. By nine we were all home."),
+                     "The bus ran late because rain flooded the underpass on Elm. Nobody minded much when the driver waved us off at the corner. By nine we were all home. List the stops with `bus stops`. Show one with `bus show 12`. Clear them with `bus clear`."),
     "ordinal-gap": ("The depot opens at six and the first bus leaves soon after.\n\nThe third shift handles the late runs, which end near midnight.",
                     "First, the early shift opens the depot at six and sends out the buses.\n\nThe second shift covers the afternoon peak.\n\nThird, the late runs end near midnight."),
     "parallel-openers": ("The first is the north depot, which opens at six.\n\nThe second is the east depot, which opens at seven.\n\nThe third is the south depot, which opens at eight.",
@@ -135,7 +135,7 @@ EXAMPLES = {
     "undefined-closing-term": ("The shed lends tools to members on weekends. A volunteer logs each loan in a ledger by the door.\n\nThe talk covers:\n\n- A demo of the loan log and our drift check.",
                                "The shed lends tools to members on weekends. A volunteer logs each loan in a ledger by the door.\n\nThe talk covers:\n\n- A demo of the loan log and how a volunteer fills it."),
     "fresh-subjects": ("A volunteer opens the shed at eight. The first borrower usually shows up by quarter past. An inventory sheet hangs by the door. The drill set goes out most weekends.",
-                       "A volunteer opens the shed at eight. Borrowers start arriving soon after. Most weekends the drill set goes out first."),
+                       "A volunteer opens the shed at eight. Borrowers start arriving soon after, usually with a list of what the weekend's projects need. Most weekends the drill set goes out first."),
     "table-restated": ("| branch | loans |\n| --- | --- |\n| east | 4,210 |\n\nThe east branch lent 4,210 books.", "| branch | loans |\n| --- | --- |\n| east | 4,210 |\n\nThe east branch lent the most books."),
     "thematic-breaks": ("Bread.\n\n---\n\nCake.\n\n---\n\nPie.\n\n---\n\nTarts.", "Bread.\n\n---\n\nCake."),
     "rule-of-three": ("Bring a towel, goggles, and a lock. Lanes are slow, medium, and fast. Staff check bags, coats, and umbrellas.", "Bring a towel and goggles. Lanes are marked by speed."),
@@ -187,7 +187,7 @@ def doc_examples():
         "flat-rhythm": (flat, varied),
         "dash-budget": (dashes, filler(60)),
         "colon-splice": (colon, filler(80)),
-        "contrast-habit": (contrast, "Tickets sell at the door. " + filler(40)),
+        "contrast-habit": (contrast, "Tickets for the spring concert sell at the door from six o'clock on the night. " + filler(40)),
         "participial-rate": (part, filler(300)),
     }
 

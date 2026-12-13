@@ -371,10 +371,11 @@ ORDINALS = {w: i for i, w in enumerate(
 ORDINAL_OPENER = re.compile(
     r"^(?:the\s+)?(first(?:ly)?|second(?:ly)?|third(?:ly)?|fourth|fifth|sixth|seventh|eighth|ninth|tenth|next|\d{1,2}(?:st|nd|rd|th))\b", I)
 
-# staccato run: 4+ consecutive short declaratives (9 words or fewer, one at
-# seven or fewer). monotone-rhythm only sees sentences of 8+ words.
+# staccato run: 3+ consecutive short declaratives (9 words or fewer, one at
+# seven or fewer). monotone-rhythm only sees sentences of 8+ words. A
+# sentence with inline code breaks the run: a command reference reads fine.
 STACCATO_MAX = 9
-STACCATO_RUN = 4
+STACCATO_RUN = 3
 
 # undefined terms in a closing list: words that a trailing bullet list leans
 # on ("our leak test") but the body never introduced.
