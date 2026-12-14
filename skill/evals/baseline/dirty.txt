@@ -11,6 +11,7 @@ line 9: run of fresh bare subjects (4+ sentences, none threaded to the last) -> 
 line 9: in today's opener -> cut the opener; start with the point
 line 9: monotone sentence rhythm (4 similar-length sentences) -> vary the lengths: fold two together, or cut one short
 line 9: number-dense paragraph (18 digits) -> state the takeaway in prose; put the values in a table, or spread them across paragraphs in a memo, letter or postmortem
+line 9: run of 3+ short declaratives -> join some into one sentence that carries the reason, or cut the ones that add nothing
 line 9: banned word 'myriad' -> rewrite without it
 line 9: arrow in prose -> write the chain as a sentence, or put it in a code block
 line 10: tilde approximation -> 'about' or the plain number
@@ -64,6 +65,7 @@ line 43: table value restated in prose ('16.9') -> name the takeaway in prose; l
 line 45: hedged number with false precision -> round to two significant figures, or drop the hedge
 line 45: hedged number with false precision -> round to two significant figures, or drop the hedge
 line 45: over-precise percentage -> round it unless it's a measured value in a spec, results doc or postmortem; decimals on a percentage need a denominator over 100
+line 53: run of 3+ short declaratives -> join some into one sentence that carries the reason, or cut the ones that add nothing
 line 53: false-suspense transition -> cut the tease; say the thing
 line 54: self-posed question -> state the answer as a sentence
 line 54: fake-candid opener -> cut it; performed candor is its own tell
@@ -94,6 +96,7 @@ line 71: banned word 'surface' -> fine if physical; for APIs say endpoints/route
 line 71: banned phrase 'valuable insights' -> say what was learned
 line 71: banned word 'valuable' -> say what it is worth and to whom
 line 72: banned word 'insights' -> say what was learned
+line 74: run of 3+ short declaratives -> join some into one sentence that carries the reason, or cut the ones that add nothing
 line 74: rule of three (3 triples) -> keep one; make the others two items or four
 line 77: reminder close -> cut it; the document already said this
 line 79: model residue string -> delete it; this is a citation artifact, not content
@@ -121,6 +124,7 @@ line 114: banned phrase 'featured in' -> say what it does instead of where it wa
 line 115: banned phrase 'profiled by' -> say what it does instead of where it was mentioned
 line 115: banned phrase 'has been cited by' -> say what it does instead of where it was mentioned
 line 118: banned phrase 'you're absolutely right' -> cut it
+line 118: run of 3+ short declaratives -> join some into one sentence that carries the reason, or cut the ones that add nothing
 line 118: banned phrase 'certainly!' -> cut it
 line 119: banned phrase 'as of my last update' -> cut it; say what's currently true
 line 119: banned phrase 'would you like me to' -> cut it; state what you did or will do
@@ -155,5 +159,5 @@ line 158: throat-clearing preamble -> cut it; say the thing
 line 159: vague quantity filler -> name them, give the count, or cut the phrase
 line 160: throat-clearing preamble -> cut it; say the thing
 line 161: hedge stack (4 hedges in one sentence) -> keep the one hedge the uncertainty needs, or commit
-clusters: line 5 (4 findings), line 7 (3 findings), line 9 (41 findings), line 36 (6 findings), line 42 (4 findings), line 45 (3 findings), line 53 (3 findings), line 56 (4 findings), line 59 (3 findings), line 65 (6 findings), line 69 (12 findings), line 93 (4 findings), line 108 (7 findings), line 114 (4 findings), line 118 (7 findings), line 125 (4 findings), line 131 (10 findings), line 138 (5 findings), line 158 (5 findings)
-exit 157
+clusters: line 5 (4 findings), line 7 (3 findings), line 9 (42 findings), line 36 (6 findings), line 42 (4 findings), line 45 (3 findings), line 53 (4 findings), line 56 (4 findings), line 59 (3 findings), line 65 (6 findings), line 69 (12 findings), line 93 (4 findings), line 108 (7 findings), line 114 (4 findings), line 118 (8 findings), line 125 (4 findings), line 131 (10 findings), line 138 (5 findings), line 158 (5 findings)
+exit 161

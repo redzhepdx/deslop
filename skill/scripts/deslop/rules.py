@@ -271,6 +271,9 @@ PATTERNS = [
     ("reflexive-comparison", "structural", 2, "manufactured foil (reflexive comparison)", "describe the thing itself", r"\b(reads|feels|looks|sounds|comes across|behaves) (as|like) [^.;]{1,50} (instead of|not as)\b", I, "block"),
     ("self-restatement", "discourse", 2, "self-restatement marker", "say it once, in the better version", r"\b(in other words|put another way|to put it another way|that is to say|which is to say|or rather,)\b", I, "block"),
     ("aphoristic-echo", "structural", 2, "aphoristic echo sentence", "cut it, or merge the point into the previous sentence", r"\. That (takes|is|was|does|means) [a-z']+\.", 0, "block"),
+    ("one-x-verbs", "structural", 2, "'One X verbs Y' pitch opener", "say who does what; drop the 'One X' framing", SS + r"One (?!of\b|or\b|more\b)[a-z]+ [a-z]+s\b", 0, "block"),
+    ("a-x-that-y", "structural", 2, "'A X that Ys ...' subject opener", "name the actor and say what it does: 'Each step checks ...'", SS + r"An? [a-z]+ that [a-z]+s\b", 0, "block"),
+    ("trailing-descriptor", "grammatical", 2, "trailing descriptor fragment after a comma", "give the tail its own verb and sentence, or cut it", r", (one [a-z]+ at a time|[a-z]+ by [a-z]+|[a-z]+ed and [a-z]+ed)(?=[.;]?\s*$|[.;] )", 0, "block"),
     ("formulaic-transition", "structural", 2, "formulaic transition", "cut it, or use a plain link", SS + r"(Additionally|Moreover|Furthermore),", 0, "block"),
     # british spellings read as model output in US-English prose. listed
     # stems, not a generic -ise ending, which would hit "promise" and "wise".
@@ -358,6 +361,28 @@ FRESH_SUBJECT_BREAK = frozenset(
     "furthermore consequently next first second third finally otherwise "
     "nonetheless nevertheless hence accordingly there here".split()
 )
+
+# ordinal paragraph openers ("The third is ...", "Fourth, ...", "The 5th ..."):
+# a paragraph that opens on an ordinal promises the ones before it. rare in
+# human prose without a first and second; common in model-written lists
+# dressed as paragraphs.
+ORDINALS = {w: i for i, w in enumerate(
+    "first second third fourth fifth sixth seventh eighth ninth tenth".split(), 1)}
+ORDINAL_OPENER = re.compile(
+    r"^(?:the\s+)?(first(?:ly)?|second(?:ly)?|third(?:ly)?|fourth|fifth|sixth|seventh|eighth|ninth|tenth|next|\d{1,2}(?:st|nd|rd|th))\b", I)
+
+# staccato run: 3+ consecutive short declaratives (9 words or fewer, one at
+# seven or fewer). monotone-rhythm only sees sentences of 8+ words. A
+# sentence with inline code breaks the run: a command reference reads fine.
+STACCATO_MAX = 9
+STACCATO_RUN = 3
+
+# undefined terms in a closing list: words that a trailing bullet list leans
+# on ("our leak test") but the body never introduced.
+CLOSING_STOP = frozenset(
+    "a an the and or of to in on for with from by at as is are was were be it its their our my your this that these those "
+    "which who we i you they what how why when where about into over under than then also not no".split())
+CLOSING_DEF_CUE = re.compile(r"\(|[\"\u201c]|\bcalled\b|\bknown as\b|\bmeans?\b|\bi\.e\.|\bdefined\b|:|\u2014|\bis (?:a|an|the)\b", I)
 
 # afterthought tail (tells.md 27u): a sentence of seven words or fewer,
 # not the first in its paragraph, opening on a word that points back at
@@ -490,7 +515,7 @@ FACT_DENSE_PER_100W = 25
 CODE_PATH = re.compile(r"`[\w.-]*/[\w./-]*\.[A-Za-z]{1,5}`")
 
 FIX_SCOPE = {
-    "paragraph": {"monotone-rhythm", "fresh-subjects", "number-dense-sentence", "number-dense-paragraph",
+    "paragraph": {"monotone-rhythm", "staccato-run", "ordinal-gap", "parallel-openers", "undefined-closing-term", "fresh-subjects", "number-dense-sentence", "number-dense-paragraph",
                   "fact-dense-paragraph", "afterthought-tail", "pointer-tail", "mirror-pair", "group-tail",
                   "symmetric-bullets", "italic-subtitle", "tagline-subtitle", "pr-results-table", "pr-untracked-open-item"},
     "document": {"colon-splice", "semicolon-chain", "authorless", "no-hedges", "flat-rhythm", "dash-budget",

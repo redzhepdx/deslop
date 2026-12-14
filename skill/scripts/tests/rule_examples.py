@@ -23,14 +23,15 @@ FILL = [
 
 
 def filler(words: int) -> str:
-    out, n, i = [], 0, 0
+    out, n, i, k = [], 0, 0, 0
     while n < words:
-        s = FILL[i % len(FILL)]
+        s = FILL[(i + k) % len(FILL)]
         out.append(s)
         n += len(s.split())
         i += 1
         if i % 5 == 0:
             out.append("\n\n")
+            k += 1  # rotate the cycle, so paragraphs don't open alike
     return " ".join(out)
 
 
@@ -62,6 +63,9 @@ EXAMPLES = {
     "reflexive-comparison": ("The form feels like a quiz instead of a signup.", "The form asks eleven questions."),
     "self-restatement": ("Returns close at five. Put another way, use the drop box after that.", "Use the drop box after five."),
     "aphoristic-echo": ("Every tray gets weighed twice. That was new.", "Weighing every tray twice started this month."),
+    "one-x-verbs": ("One form books the hall for the whole evening.", "Members book the hall on the form at the front desk."),
+    "a-x-that-y": ("A stall that runs out of bags closes early.", "Stalls close early when they run out of bags."),
+    "trailing-descriptor": ("Volunteers sorted the donations by hand, one box at a time.", "Volunteers sorted each donation box by hand."),
     "formulaic-transition": ("Furthermore, the pool closes at eight.", "The pool also closes at eight."),
     "british-spelling": ("The colour labels are organised by stall.", "The color labels are organized by stall."),
     "tilde": ("The walk takes ~15 minutes.", "The walk takes about 15 minutes."),
@@ -122,8 +126,16 @@ EXAMPLES = {
     "number-dense-paragraph": ("Membership was 1402 in 2023 and 1876 in 2024.", "Membership grew by about a third over two years."),
     "monotone-rhythm": ("The pool opens for lap swim at six each morning. Families get the shallow end from ten until noon. The swim team books every lane after school ends. Evening classes fill the deep end on weekday nights.",
                         "Lap swim starts at six. Families get the shallow end from ten until noon, then the swim team takes every lane once school lets out and keeps it until the evening classes arrive. After that it's quiet."),
+    "staccato-run": ("The bus ran late. Rain fell hard. Nobody minded much. The driver waved. We all got home.",
+                     "The bus ran late because rain flooded the underpass on Elm. Nobody minded much when the driver waved us off at the corner. By nine we were all home. List the stops with `bus stops`. Show one with `bus show 12`. Clear them with `bus clear`."),
+    "ordinal-gap": ("The depot opens at six and the first bus leaves soon after.\n\nThe third shift handles the late runs, which end near midnight.",
+                    "First, the early shift opens the depot at six and sends out the buses.\n\nThe second shift covers the afternoon peak.\n\nThird, the late runs end near midnight."),
+    "parallel-openers": ("The first is the north depot, which opens at six.\n\nThe second is the east depot, which opens at seven.\n\nThe third is the south depot, which opens at eight.",
+                         "The north depot opens at six.\n\nEast opens at seven. The south depot follows an hour later."),
+    "undefined-closing-term": ("The shed lends tools to members on weekends. A volunteer logs each loan in a ledger by the door.\n\nThe talk covers:\n\n- A demo of the loan log and our drift check.",
+                               "The shed lends tools to members on weekends. A volunteer logs each loan in a ledger by the door.\n\nThe talk covers:\n\n- A demo of the loan log and how a volunteer fills it."),
     "fresh-subjects": ("A volunteer opens the shed at eight. The first borrower usually shows up by quarter past. An inventory sheet hangs by the door. The drill set goes out most weekends.",
-                       "A volunteer opens the shed at eight. Borrowers start arriving soon after. Most weekends the drill set goes out first."),
+                       "A volunteer opens the shed at eight. Borrowers start arriving soon after, usually with a list of what the weekend's projects need. Most weekends the drill set goes out first."),
     "table-restated": ("| branch | loans |\n| --- | --- |\n| east | 4,210 |\n\nThe east branch lent 4,210 books.", "| branch | loans |\n| --- | --- |\n| east | 4,210 |\n\nThe east branch lent the most books."),
     "thematic-breaks": ("Bread.\n\n---\n\nCake.\n\n---\n\nPie.\n\n---\n\nTarts.", "Bread.\n\n---\n\nCake."),
     "rule-of-three": ("Bring a towel, goggles, and a lock. Lanes are slow, medium, and fast. Staff check bags, coats, and umbrellas.", "Bring a towel and goggles. Lanes are marked by speed."),
@@ -175,7 +187,7 @@ def doc_examples():
         "flat-rhythm": (flat, varied),
         "dash-budget": (dashes, filler(60)),
         "colon-splice": (colon, filler(80)),
-        "contrast-habit": (contrast, "Tickets sell at the door. " + filler(40)),
+        "contrast-habit": (contrast, "Tickets for the spring concert sell at the door from six o'clock on the night. " + filler(40)),
         "participial-rate": (part, filler(300)),
     }
 

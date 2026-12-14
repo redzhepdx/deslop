@@ -22,6 +22,12 @@ from . import text as T
 from .text import Doc, Block, sentences, sentence_lengths
 
 
+def _code_share(sentence: str) -> float:
+    """share of a sentence that is inline code (code spans are masked as runs of spaces)."""
+    masked = sum(len(m) for m in re.findall(r" {3,}", sentence))
+    return masked / max(len(sentence), 1)
+
+
 @dataclass
 class Finding:
     rule: str
@@ -270,6 +276,8 @@ class Detector:
                     self.add("fresh-subjects", "grammatical", 2, "run of fresh bare subjects (4+ sentences, none threaded to the last)", "thread it (subordinate, connect, lead with the point) or make it a real list", b.start, b.end, "")
                     break
 
+        self.run_outline()
+
         # authorless voice and hedge floor, 300+ words
         if words_all > 300:
             fp = sum(count_word(w) for w in R.FIRST_PERSON)
@@ -469,6 +477,95 @@ class Detector:
             if len(hits) >= need:
                 out.append({"line": b.line, "findings": len(hits), "rules": sorted({f.rule.split(":")[0] for f in hits})})
         return out
+
+    def run_outline(self):
+        """ordinal openers, parallel openers, staccato runs and undefined closing-list terms."""
+        blocks = self.doc.prose_blocks
+
+        # staccato run: short declaratives back to back
+        for b in blocks:
+            if b.kind != "paragraph":
+                continue
+            lens = [99 if _code_share(t) > 0.4 else len(t.split()) for t in sentences(b.text)]
+            n = R.STACCATO_RUN
+            for i in range(len(lens) - n + 1):
+                win = lens[i:i + n]
+                if max(win) <= R.STACCATO_MAX and min(win) <= 7:
+                    self.add("staccato-run", "structural", 2, f"run of {n}+ short declaratives", "join some into one sentence that carries the reason, or cut the ones that add nothing", b.start, b.end, "")
+                    break
+
+        # ordinal openers: a gap in the count, and a run of parallel openers
+        seen, gap_done, run, prev = set(), False, 0, None
+        for b in blocks:
+            if b.kind != "paragraph":
+                prev = None
+                continue
+            m = R.ORDINAL_OPENER.match(b.text.strip())
+            word = m.group(1).lower() if m else ""
+            if word == "next":
+                n = max(seen) + 1 if seen else 0
+            elif word:
+                n = R.ORDINALS.get(re.sub(r"ly$", "", word)) or int(re.match(r"\d+", word).group(0))
+            else:
+                n = 0
+            if n and n > 1 and (n - 1) not in seen and not gap_done:
+                gap_done = True
+                self.add("ordinal-gap", "structural", 3, f"paragraph opens on ordinal {n} with no earlier {n - 1}", "number the earlier ones too, or drop the ordinals and say what each paragraph is about", b.start, b.end, b.text[:40])
+            if n:
+                seen.add(n)
+            toks = re.findall(r"[A-Za-z0-9']+", b.text)[:3]
+            tpl = tuple("ORD" if (t.lower() in R.ORDINALS or re.fullmatch(r"\d+(st|nd|rd|th)", t.lower())) else t.lower() for t in toks)
+            if len(tpl) == 3 and tpl == prev:
+                run += 1
+            else:
+                run, prev = 1, (tpl if len(tpl) == 3 else None)
+            if run == 3:
+                self.add("parallel-openers", "structural", 2, "3+ paragraphs open on the same words (a list in paragraph clothes)", "make it a real list with a lead-in, or vary the openers and say what each paragraph argues", b.start, b.end, " ".join(toks))
+
+        # undefined terms in the closing list
+        tail = []
+        for b in reversed(blocks):
+            if b.kind != "item":
+                break
+            tail.append(b)
+        tail.reverse()
+        if not tail or len(body_prefix := [b for b in blocks if b.start < tail[0].start and b.kind == 'paragraph']) < 2:
+            return
+        body = [b for b in blocks if b.start < tail[0].start]
+        body_text = " ".join(b.text for b in body).lower()
+        words = re.findall(r"[a-z][a-z'-]*", body_text)
+        count = {}
+        for w in words:
+            count[w.rstrip("s")] = count.get(w.rstrip("s"), 0) + 1
+        sents = sentences(body_text)
+
+        def undefined(w):
+            k = w.rstrip("s")
+            if count.get(k, 0) == 0:
+                return True
+            if count[k] == 1:
+                return not any(k in s and R.CLOSING_DEF_CUE.search(s) for s in sents)
+            return False
+
+        for b in tail:
+            toks = re.findall(r"[A-Za-z][A-Za-z'-]*", b.text)
+            low = [t.lower() for t in toks]
+            terms = []  # (phrase, content words)
+            for q in re.findall(r"[\"\u201c]([^\"\u201d]+)[\"\u201d]", b.text):
+                terms.append((q, [w for w in re.findall(r"[a-z]+", q.lower()) if w not in R.CLOSING_STOP]))
+            for i, t in enumerate(low):
+                if t in ("our", "its", "their", "my"):
+                    np = []
+                    for u in low[i + 1:i + 4]:
+                        if u in R.CLOSING_STOP:
+                            break
+                        np.append(u)
+                    if np:
+                        terms.append((" ".join(np), [u for u in np if "-" not in u]))
+            for phrase, ws in terms:
+                if ws and any(undefined(w) for w in ws):
+                    self.add("undefined-closing-term", "discourse", 3, f"closing list uses '{phrase}', which the text never defines", "define it where it first matters, or say what it is in the list item", b.start, b.end, phrase)
+                    break
 
     # ------------------------------------------------------------------- driver
     def run(self):

@@ -95,6 +95,18 @@ a comma and a conjunction. It's the written form of the "X, Y" habit. Split them
    - Before: "Shout-out to the whole crew, and ping me with any questions!"
    - After: "Shout-out to the whole crew! Ping me with any questions."
 
+8x. **"One X verbs Y" opener.** [structural] A sentence that opens with "One" and a noun, then a verb: "One command takes a capture to signed links", "One workflow handles every title". It's a pitch line. It sells how simple the thing is before saying what it does. Say who does what instead.
+   - Before: "One form books the hall, the chairs and the urn."
+   - After: "Members book the hall on the booking form. The chairs and the urn come with it."
+
+8z. **"A X that Ys ..." opener.** [structural] A sentence whose subject is a generic thing defined by a relative clause: "A step that finds a bad cut stops the run before anyone sees it." The reader holds the clause while waiting for the verb, and the sentence reads like a rule stated by a model. Name the actor and give it the verb.
+   - Before: "A stall that runs out of bags closes early."
+   - After: "Stalls close early when they run out of bags."
+
+8y. **Trailing descriptor fragment.** [grammatical] A clause or list item that ends with a comma and a short verbless phrase describing it: "Scripts run by hand, one step at a time", "A workflow in the repo, versioned and reviewed". The tail is a second fact without its own verb. Give it a verb and a sentence, or cut it.
+   - Before: "Volunteers sorted the donations by hand, one box at a time."
+   - After: "Volunteers sorted each donation box by hand."
+
 8g. **Sing-song verb triple.** [structural] Three parallel verb phrases in one sentence,
    often with a rhythm to them: "weigh the next parcels, price the route,
    and reload before the van leaves". The reader hears the cadence before
@@ -461,7 +473,16 @@ subject, give the script's output a name, and say what the link opens.
    - The checker flags both forms: `mirror-pair` (adjacent short sentences with a swapped word pair, no "but"/"while") and `group-tail` (a sentence of eight words or fewer opening on Both, Each, Either or All three). Measured: 0.01 per 1000 words of human prose for each, against 0.14 and 0.3 on a generated docs site.
    - It differs from 27u's obvious-inverse tail by length: both halves are full sentences built on the same frame, often with a word pair (likely/unlikely, small/large, less/more) swapped.
 
-27aa. **Same fact in several sections.** [discourse] In a long document, the overview, the method, the results and the limitations each restate one fact, often with the same number. Each repeat reads as padding, and it spends space a page limit can't spare. State the fact where the reader needs it and cut the other copies, or point back to it. An abstract, introduction and conclusion summarize on purpose, but body sections shouldn't restate each other. When a document has to shrink, cut repeats before anything that's said only once.
+27aa. **A numbered series with missing members.** [structural] A paragraph opens "The third" or "The seventh" and the reader never met the first and second, or a list of unnamed items runs on in paragraphs with no frame saying what it lists. The checker flags the ordinal gap (`ordinal-gap`) and three or more paragraphs opening on the same words (`parallel-openers`). It can't tell what the series is a series of: say that in the first paragraph ("Training on game video raises seven problems"), then number every member or none.
+   - Before: "The next challenge is that we capture frames inside a running game. ... The third is size. ... The fourth is how the video gets read."
+   - After: "Capturing training video raises four problems. First, we capture inside a running game. Second, depth and normals are large. Third, ..."
+   - Fix by changing the structure: a numbered series gets an intro that names it, or becomes a real list.
+
+27ab. **Undefined terms in a closing list.** [discourse] A closing bullet list leans on a coined word the body never introduced: "a demo of the leak and our leak test." The author knows the term, the reader doesn't. The checker flags a possessive or quoted term in the final list that the body never uses, or mentions once with no definition (`undefined-closing-term`). A term the body defines under another name slips past, so read the closing list as a stranger would.
+   - Before: "A demo of the leak and our leak test."
+   - After: "A demo of how the encoder leaks the next scene into the frames before a cut, and the test we use to measure it."
+
+27ac. **Same fact in several sections.** [discourse] In a long document, the overview, the method, the results and the limitations each restate one fact, often with the same number. Each repeat reads as padding, and it spends space a page limit can't spare. State the fact where the reader needs it and cut the other copies, or point back to it. An abstract, introduction and conclusion summarize on purpose, but body sections shouldn't restate each other. When a document has to shrink, cut repeats before anything that's said only once.
    - Before: the staffing section says "The second oven runs from 6 to 10 a.m.", and the schedule and risks sections say it again.
    - After: the schedule section says it once, and the risks section says "if the second oven is down during its morning run".
 
