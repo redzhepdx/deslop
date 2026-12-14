@@ -113,6 +113,24 @@ class StaccatoCode(unittest.TestCase):
         self.assertIn("staccato-run", fired(t))
 
 
+class OrdinalGap(unittest.TestCase):
+    def test_ordinary_ordinals_quiet(self):
+        for text in ("We had two reasons. First, rent rose.\n\nSecond, the commute grew.",
+                     "The 19th century saw a boom in rail travel across the region.",
+                     "The third time I tried the route, the bus came early.",
+                     "The tenth anniversary of the depot fell on a Sunday.",
+                     "1. Open the depot.\n2. Check the buses.\n3. Count the keys.\n\nThe third step takes the longest.",
+                     "- First, open the depot.\n- Second, check the buses.\n\nThird, count the keys."):
+            with self.subTest(text=text):
+                self.assertNotIn("ordinal-gap", fired(text))
+
+    def test_framed_gap_fires(self):
+        for text in ("The depot opens at six.\n\nThe third is the late shift, which ends near midnight.",
+                     "The depot opens at six.\n\nThird, the late shift ends near midnight."):
+            with self.subTest(text=text):
+                self.assertIn("ordinal-gap", fired(text))
+
+
 class HitchedDensity(unittest.TestCase):
     """hitched-which and hitched-while count only when a document leans on them."""
 

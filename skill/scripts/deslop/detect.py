@@ -495,24 +495,31 @@ class Detector:
                     break
 
         # ordinal openers: a gap in the count, and a run of parallel openers
+        def ordinal(word):
+            word = re.sub(r"ly$", "", word.lower())
+            return R.ORDINALS.get(word) or int(re.match(r"\d+", word).group(0))
+
         seen, gap_done, run, prev = set(), False, 0, None
         for b in blocks:
-            if b.kind != "paragraph":
+            if b.kind not in ("paragraph", "item"):
                 prev = None
                 continue
-            m = R.ORDINAL_OPENER.match(b.text.strip())
-            word = m.group(1).lower() if m else ""
+            m = R.ORDINAL_OPENER.match(b.text.strip()) if b.kind == "paragraph" else None
+            word = (m.group("w") or m.group("c")).lower() if m else ""
             if word == "next":
                 n = max(seen) + 1 if seen else 0
-            elif word:
-                n = R.ORDINALS.get(re.sub(r"ly$", "", word)) or int(re.match(r"\d+", word).group(0))
             else:
-                n = 0
+                n = ordinal(word) if word else 0
             if n and n > 1 and (n - 1) not in seen and not gap_done:
                 gap_done = True
                 self.add("ordinal-gap", "structural", 3, f"paragraph opens on ordinal {n} with no earlier {n - 1}", "number the earlier ones too, or drop the ordinals and say what each paragraph is about", b.start, b.end, b.text[:40])
-            if n:
-                seen.add(n)
+            for t in sentences(re.sub(r"^\s*(?:[-*+]|\d+[.)])\s+", "", b.text)):
+                m = R.ORDINAL_START.match(t.strip())
+                if m:
+                    seen.add(ordinal(m.group(1)))
+            if b.kind != "paragraph":
+                prev = None
+                continue
             toks = re.findall(r"[A-Za-z0-9']+", b.text)[:3]
             tpl = tuple("ORD" if (t.lower() in R.ORDINALS or re.fullmatch(r"\d+(st|nd|rd|th)", t.lower())) else t.lower() for t in toks)
             if len(tpl) == 3 and tpl == prev:
@@ -529,7 +536,7 @@ class Detector:
                 break
             tail.append(b)
         tail.reverse()
-        if not tail or len(body_prefix := [b for b in blocks if b.start < tail[0].start and b.kind == 'paragraph']) < 2:
+        if not tail or sum(b.start < tail[0].start and b.kind == 'paragraph' for b in blocks) < 2:
             return
         body = [b for b in blocks if b.start < tail[0].start]
         body_text = " ".join(b.text for b in body).lower()

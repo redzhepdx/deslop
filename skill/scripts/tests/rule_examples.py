@@ -128,7 +128,7 @@ EXAMPLES = {
                         "Lap swim starts at six. Families get the shallow end from ten until noon, then the swim team takes every lane once school lets out and keeps it until the evening classes arrive. After that it's quiet."),
     "staccato-run": ("The bus ran late. Rain fell hard. Nobody minded much. The driver waved. We all got home.",
                      "The bus ran late because rain flooded the underpass on Elm. Nobody minded much when the driver waved us off at the corner. By nine we were all home. List the stops with `bus stops`. Show one with `bus show 12`. Clear them with `bus clear`."),
-    "ordinal-gap": ("The depot opens at six and the first bus leaves soon after.\n\nThe third shift handles the late runs, which end near midnight.",
+    "ordinal-gap": ("The depot opens at six and the first bus leaves soon after.\n\nThe third is the late shift, which handles the runs that end near midnight.",
                     "First, the early shift opens the depot at six and sends out the buses.\n\nThe second shift covers the afternoon peak.\n\nThird, the late runs end near midnight."),
     "parallel-openers": ("The first is the north depot, which opens at six.\n\nThe second is the east depot, which opens at seven.\n\nThe third is the south depot, which opens at eight.",
                          "The north depot opens at six.\n\nEast opens at seven. The south depot follows an hour later."),

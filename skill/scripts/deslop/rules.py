@@ -368,8 +368,15 @@ FRESH_SUBJECT_BREAK = frozenset(
 # dressed as paragraphs.
 ORDINALS = {w: i for i, w in enumerate(
     "first second third fourth fifth sixth seventh eighth ninth tenth".split(), 1)}
+_ORD_WORD = r"(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|1st|2nd|3rd|[4-9]th|10th)"
+# an ordinal at the start of any sentence or list item counts as a member
+# already met
+ORDINAL_START = re.compile(rf"^(?:the\s+)?({_ORD_WORD})(?:ly)?\b", I)
+# a paragraph opener only counts when a list frame follows: "Third,",
+# "The third is|was|are|one", "Next,", "The next is|one". "The third time
+# I tried" and "The 19th century" are ordinary prose.
 ORDINAL_OPENER = re.compile(
-    r"^(?:the\s+)?(first(?:ly)?|second(?:ly)?|third(?:ly)?|fourth|fifth|sixth|seventh|eighth|ninth|tenth|next|\d{1,2}(?:st|nd|rd|th))\b", I)
+    rf"^(?:(?:the\s+)?(?P<w>{_ORD_WORD}|next)\s+(?:is|was|are|one)\b|(?P<c>{_ORD_WORD}|next)(?:ly)?\s*,)", I)
 
 # staccato run: 3+ consecutive short declaratives (9 words or fewer, one at
 # seven or fewer). monotone-rhythm only sees sentences of 8+ words. A
