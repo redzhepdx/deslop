@@ -373,7 +373,9 @@ ORDINAL_OPENER = re.compile(
 
 # staccato run: 3+ consecutive short declaratives (9 words or fewer, one at
 # seven or fewer). monotone-rhythm only sees sentences of 8+ words. A
-# sentence with inline code breaks the run: a command reference reads fine.
+# sentence that is mostly inline code (over a quarter of its characters)
+# breaks a run: a command reference reads fine.
+STACCATO_CODE_SHARE = 0.25
 STACCATO_MAX = 9
 STACCATO_RUN = 3
 

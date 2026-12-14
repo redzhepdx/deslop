@@ -486,7 +486,7 @@ class Detector:
         for b in blocks:
             if b.kind != "paragraph":
                 continue
-            lens = [99 if _code_share(t) > 0.4 else len(t.split()) for t in sentences(b.text)]
+            lens = [99 if _code_share(t) > R.STACCATO_CODE_SHARE else len(t.split()) for t in sentences(b.text)]
             n = R.STACCATO_RUN
             for i in range(len(lens) - n + 1):
                 win = lens[i:i + n]

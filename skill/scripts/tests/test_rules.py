@@ -103,6 +103,16 @@ class SelfDescriptionTail(unittest.TestCase):
                 self.assertNotIn("afterthought-tail", fired(text))
 
 
+class StaccatoCode(unittest.TestCase):
+    def test_command_reference_run_quiet(self):
+        t = "List the stops with `bus stops`. Show the routes with `bus routes`. Clear the old log with `bus clear`."
+        self.assertNotIn("staccato-run", fired(t))
+
+    def test_prose_with_one_small_code_span_fires(self):
+        t = "Merge the file within the appropriate `env-*` repo. This will create the cluster. It takes a while."
+        self.assertIn("staccato-run", fired(t))
+
+
 class HitchedDensity(unittest.TestCase):
     """hitched-which and hitched-while count only when a document leans on them."""
 
