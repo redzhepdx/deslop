@@ -540,14 +540,18 @@ class Detector:
             return
         body = [b for b in blocks if b.start < tail[0].start]
         body_text = " ".join(b.text for b in body).lower()
-        words = re.findall(r"[a-z][a-z'-]*", body_text)
+        word_re = r"[^\W\d_](?:[^\W\d_]|['\u2019-])*"
+
+        def stem(w):
+            return re.sub(r"['\u2019]s$", "", w).rstrip("s")
+
         count = {}
-        for w in words:
-            count[w.rstrip("s")] = count.get(w.rstrip("s"), 0) + 1
+        for w in re.findall(word_re, body_text):
+            count[stem(w)] = count.get(stem(w), 0) + 1
         sents = sentences(body_text)
 
         def undefined(w):
-            k = w.rstrip("s")
+            k = stem(w)
             if count.get(k, 0) == 0:
                 return True
             if count[k] == 1:
@@ -555,15 +559,18 @@ class Detector:
             return False
 
         for b in tail:
-            toks = re.findall(r"[A-Za-z][A-Za-z'-]*", b.text)
+            toks = re.findall(word_re, b.text)
             low = [t.lower() for t in toks]
             terms = []  # (phrase, content words)
-            for q in re.findall(r"[\"\u201c]([^\"\u201d]+)[\"\u201d]", b.text):
-                terms.append((q, [w for w in re.findall(r"[a-z]+", q.lower()) if w not in R.CLOSING_STOP]))
+            for qm in re.finditer(r"[\"\u201c]([^\"\u201d]+)[\"\u201d]", b.text):
+                if R.UI_VERB_BEFORE.search(b.text[:qm.start()]):
+                    continue  # a button or key label, not a coined term
+                q = qm.group(1)
+                terms.append((q, [w for w in re.findall(word_re, q.lower()) if w not in R.CLOSING_STOP]))
             for i, t in enumerate(low):
                 if t in ("our", "its", "their", "my"):
                     np = []
-                    for u in low[i + 1:i + 4]:
+                    for u in low[i + 1:i + 3]:
                         if u in R.CLOSING_STOP:
                             break
                         np.append(u)

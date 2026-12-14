@@ -391,6 +391,8 @@ STACCATO_RUN = 3
 CLOSING_STOP = frozenset(
     "a an the and or of to in on for with from by at as is are was were be it its their our my your this that these those "
     "which who we i you they what how why when where about into over under than then also not no".split())
+# a quoted string right after one of these is a UI label ("click "Save""), not a term
+UI_VERB_BEFORE = re.compile(r"\b(?:click|select|press|choose|tap)(?:\s+(?:on|the))*\s*$", I)
 CLOSING_DEF_CUE = re.compile(r"\(|[\"\u201c]|\bcalled\b|\bknown as\b|\bmeans?\b|\bi\.e\.|\bdefined\b|:|\u2014|\bis (?:a|an|the)\b", I)
 
 # afterthought tail (tells.md 27u): a sentence of seven words or fewer,

@@ -131,6 +131,24 @@ class OrdinalGap(unittest.TestCase):
                 self.assertIn("ordinal-gap", fired(text))
 
 
+class UndefinedClosingTerm(unittest.TestCase):
+    BODY = "The team and caf\u00e9 lend tools to members on weekends. A volunteer logs each loan in the loan log by the door. The team checks the loan log by hand. The caf\u00e9 opens early.\n\nThe talk covers:\n\n- "
+
+    def test_known_terms_quiet(self):
+        for item in ("How our team's loan log works.",
+                     "A demo of our loan log weekly.",
+                     'Click "Reserve" to hold a drill.',
+                     "Press \u201cSave\u201d once the log is full.",
+                     "Our caf\u00e9 on weekends."):
+            with self.subTest(item=item):
+                self.assertNotIn("undefined-closing-term", fired(self.BODY + item))
+
+    def test_coined_terms_fire(self):
+        for item in ("A demo of our leak test.", 'A demo of the "mosaic" check.', "Our croissant tour."):
+            with self.subTest(item=item):
+                self.assertIn("undefined-closing-term", fired(self.BODY + item))
+
+
 class HitchedDensity(unittest.TestCase):
     """hitched-which and hitched-while count only when a document leans on them."""
 
