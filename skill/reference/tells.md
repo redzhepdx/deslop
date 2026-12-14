@@ -475,6 +475,10 @@ subject, give the script's output a name, and say what the link opens.
    - Before: "A demo of the leak and our leak test."
    - After: "A demo of how the encoder leaks the next scene into the frames before a cut, and the test we use to measure it."
 
+27ac. **Trailing tradeoff clause.** [grammatical] A sentence makes its claim, then tacks on a comma and a reassurance about cost: "at a cost a game can afford", "at a fraction of the price", "without sacrificing quality", "with negligible overhead". The tail sounds like a pitch and carries no number. The checker flags it (`tradeoff-tail`). State the cost as its own sentence with the measured figure, or cut it.
+  - Before: "Per-layer codecs store the data far smaller than general-purpose coders, at a cost a game can afford."
+  - After: "Per-layer codecs store the data far smaller than general-purpose coders. On one CPU thread they encode about as fast as zstd."
+
 ## Overcorrection
 
 The failure mode on the other side. These read worse than the AI tells they

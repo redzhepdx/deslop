@@ -65,6 +65,7 @@ EXAMPLES = {
     "aphoristic-echo": ("Every tray gets weighed twice. That was new.", "Weighing every tray twice started this month."),
     "one-x-verbs": ("One form books the hall for the whole evening.", "Members book the hall on the form at the front desk."),
     "a-x-that-y": ("A stall that runs out of bags closes early.", "Stalls close early when they run out of bags."),
+    "tradeoff-tail": ("The new cache halves page loads, at a fraction of the cost.", "The new cache halves page loads. It costs 2 GB of memory per server."),
     "trailing-descriptor": ("Volunteers sorted the donations by hand, one box at a time.", "Volunteers sorted each donation box by hand."),
     "formulaic-transition": ("Furthermore, the pool closes at eight.", "The pool also closes at eight."),
     "british-spelling": ("The colour labels are organised by stall.", "The color labels are organized by stall."),
