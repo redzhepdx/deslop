@@ -150,7 +150,7 @@ a comma and a conjunction. It's the written form of the "X, Y" habit. Split them
     you". Performed candor. Humanizing prompts generate these, so they now
     read as generated.
 
-23c. **Derivation in prose.** [discourse] Showing the arithmetic that produced a figure: "About 99 kilos of flour a morning: 600 loaves, 150 grams each, plus a tenth for trim and waste." Every step is correct and the reader has stopped reading. Working memory holds about four chunks, according to [Cowan 2001](https://philpapers.org/rec/COWTMN). A derivation spends all four before the sentence reaches its point.
+23n. **Derivation in prose.** [discourse] Showing the arithmetic that produced a figure: "About 99 kilos of flour a morning: 600 loaves, 150 grams each, plus a tenth for trim and waste." Every step is correct and the reader has stopped reading. Working memory holds about four chunks, according to [Cowan 2001](https://philpapers.org/rec/COWTMN). A derivation spends all four before the sentence reaches its point.
    - Before: as above.
    - After: "The morning bake uses about 99 kilos of flour."
    - The result is the claim. The derivation belongs in a footnote, a table, or a figure the reader can choose to look at. Spelled-out numerals cost the same as digits, so "a tenth" counts against the sentence cap the same way 0.1 would. Where the derivation really is the point, give it its own display block outside the sentence.
