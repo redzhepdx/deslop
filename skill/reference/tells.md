@@ -46,11 +46,11 @@ natural. Slack is the register the tell hides in, so it gets no exception.
 7a. **Possessive "carry".** [lexical] A system, field, doc, or config "carries" an attribute where has/holds/stores/records is the plain verb. "Pantry carries the allergenCodes field", "the export carries the full menu", "each order carries empty notes". Literal transport ("the van does not carry chilled goods", "the page number is carried in the query string") is fine.
    - Before: "Every hold record carries a pickup-by date, and the branch desk prints it on the slip."
    - After: "Every hold record has a pickup-by date, which the branch desk prints on the slip."
-7c. **In-house shorthand.** [discourse] In a paper, public docs, a README or anything else for readers outside the team, a term the team coined or picked up while doing the work reaches the page undefined: a nickname for a data format, a lab verb, a label copied from a dashboard. Insiders read past it and a newcomer stops. Say what the thing is, or define the term once where it first appears, with a short parenthetical if it fits, and keep that one name after. A back-reference to something the text never named ("that pass", "the second run") is the same gap. A note to teammates is different: there an undefined internal name or a nod to shared context is one of the human artifacts in 27k, and it stays.
+7c. **In-house shorthand.** [discourse] In a paper, public docs, a README or anything else for readers outside the team, a term the team coined or picked up while doing the work reaches the page undefined: a nickname for a data format, a lab verb, a label copied from a dashboard. Insiders read past it and a newcomer stops. Say what the thing is, or define the term once where it first appears and keep that one name after. A back-reference to something the text never named ("that pass", "the second run") is the same gap. A note to teammates is different: there an undefined internal name or a nod to shared context is one of the human artifacts in 27k, and it stays.
    - Before: "Late returns go through the sweep before the cart run."
    - After: "Late returns are checked against the hold list before the morning shift reshelves them."
    - Before: "Orders are batched into slots."
-   - After: "Orders are batched into slots (15-minute pickup windows)."
+   - After: "Orders are batched into 15-minute pickup windows, called slots."
 8. **Negative parallelism.** [structural] "Not just X, but Y", "not X, but Y", reflexive "X rather than Y".
    - Before: "This release is not only fixing the double bookings but also giving each dentist a calendar of their own."
    - After: "Each dentist now gets a calendar of their own, which ends the double bookings."
