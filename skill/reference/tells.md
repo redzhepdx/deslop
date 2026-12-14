@@ -485,7 +485,7 @@ prompts actually produce.
 followed." It's sermon rhythm with no thought behind it. Human rhythm
 bounces between a fragment, a long subordinated sentence and a flat
 declarative. The repair for monotone medium sentences is variation, not
-shortness.
+shortness. The checker flags three or more short declaratives in a row (`staccato-run`); a sentence that is mostly inline code breaks the run.
    - Before: "The menu changed. Orders fell. Panic followed."
    - After: "When the menu changed, weekday orders dropped by a third. The panic was predictable."
 
