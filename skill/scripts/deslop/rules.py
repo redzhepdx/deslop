@@ -16,6 +16,12 @@ import re
 
 I = re.IGNORECASE
 
+# a Markdown or HTML heading whose text opens with What/How/Why/When/Where,
+# after an optional section number, &nbsp; or span markup. "How to ...",
+# contractions ("What's new") and headings ending in "?" are left alone.
+WH_HEADING = (r"^(?:#{1,6}[ \t]+|<h[1-6][^>]*>)(?:<[^>]+>|&nbsp;|&#160;|\s)*(?:\d+(?:\.\d+)*\.?(?:<[^>]+>|&nbsp;|&#160;|\s)+)?"
+              r"(?:what|how|why|when|where)\b(?!['\u2019])(?!\s+to\b)(?![^\n<]*\?\s*(?:<|$))")
+
 # sentence start: beginning of block, or after a sentence terminator and a
 # space. the script only knew ". "; ! and ? are added on purpose.
 SS = r"(?:^|(?<=[.!?] ))"
@@ -287,6 +293,7 @@ PATTERNS = [
     ("colon-title", "structural", 2, "slogan: subtitle heading", "drop the slogan half; name the subject plainly", r"^#{1,6} [^:\n]{2,40}: \S", 0, "heading"),
     ("cliche-header", "structural", 2, "cliche header", "specific title or no header", r"^#{1,6} +(overview|key takeaways?|next steps|what changed|conclusion|final thoughts|(challenges and )?future outlook|key statistics|introduction)\s*$", I, "heading"),
     ("how-we-header", "structural", 2, "how-we header", "name the actual content; specific title or no header", r"^#{1,6} +(how (we|i)|the (road|journey) to)\b", I, "heading"),
+    ("wh-heading", "structural", 2, "heading opens with a wh-word", "name the section instead (e.g. 'Contents of ...', '... requirements'); a heading that ends in '?' is exempt", WH_HEADING, I, "block"),
     ("date-in-prose", "structural", 1, "date in prose", "drop the date; state the fact or link the ticket", r"\b(19|20)[0-9]{2}-[0-1][0-9]-[0-3][0-9]\b", 0, "block"),
     # a ticket reads as its id, with the url in the link target: [TIK-1234](url)
     ("ticket-url", "structural", 2, "ticket link shown as a url", "show only the ticket id and put the url in the link: [TIK-1234](url)", r"https?://[^\s)\]]*(/browse/[A-Z][A-Z0-9]+-[0-9]+|/issues?/[A-Za-z0-9-]+|/pull/[0-9]+|selectedIssue=[A-Z][A-Z0-9]+-[0-9]+)", 0, "block"),
@@ -531,7 +538,7 @@ FIX_SCOPE = {
                   "fact-dense-paragraph", "afterthought-tail", "pointer-tail", "mirror-pair", "group-tail",
                   "symmetric-bullets", "italic-subtitle", "tagline-subtitle", "pr-results-table", "pr-untracked-open-item"},
     "document": {"colon-splice", "semicolon-chain", "authorless", "no-hedges", "flat-rhythm", "dash-budget",
-                 "participial-rate", "even-section-weight", "thematic-breaks", "rule-of-three",
+                 "participial-rate", "even-section-weight", "thematic-breaks", "wh-heading-repeat", "rule-of-three",
                  "contrast-habit", "name-drift", "overused", "every-habit", "llm-adverb", "pr-length", "pr-number-dense"},
 }
 

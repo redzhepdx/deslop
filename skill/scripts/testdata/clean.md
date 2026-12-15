@@ -4,7 +4,7 @@ Customers could order sourdough for next-day pickup until 9pm. From next
 Monday the cut-off is 6pm. This note is for the counter staff, since you'll
 get the questions.
 
-## What kept going wrong
+## Recurring failures
 
 The ovens start at four in the morning. Whoever opens up prints the order
 sheet at half past three and portions the dough from it. Anything ordered
@@ -27,7 +27,7 @@ as well as the printer.
 Anything later rolls over to the following day. The confirmation email says
 so in its first line.
 
-## What I expect
+## Expected outcome
 
 Fewer missed loaves, obviously. I'd also guess we lose a few orders from
 people who decide at eight in the evening that they want bread for
