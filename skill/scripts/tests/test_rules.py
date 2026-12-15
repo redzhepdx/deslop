@@ -175,6 +175,18 @@ class HitchedDensity(unittest.TestCase):
         self.assertIn("hitched-while", got)
 
 
+class WhHeading(unittest.TestCase):
+    def test_heading_caught_by_an_older_rule_counts_once(self):
+        for text in ("## What changed\n\nBody.", "## How we tested it\n\nBody."):
+            with self.subTest(text=text):
+                self.assertNotIn("wh-heading", fired(text))
+
+    def test_disabling_the_older_rule_keeps_the_wh_heading(self):
+        got = [f.rule for f in Detector("## What changed\n\nx.\n\n## What we kept\n\ny.", config={"disable": ["cliche-header"]}).run().findings]
+        self.assertEqual(got.count("wh-heading"), 2)
+        self.assertIn("wh-heading-repeat", got)
+
+
 class RuleExamples(unittest.TestCase):
     def test_every_rule_has_an_example(self):
         have = {k.split(":caption")[0] for k in all_examples()}

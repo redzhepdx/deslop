@@ -145,6 +145,10 @@ class Detector:
         for rid, layer, sev, label, fix, pat, scope in self._compiled:
             blocks = headings if scope == "heading" else (d.prose_blocks if scope == "prose" else d.blocks)
             self.scan(blocks, pat, rid, layer, sev, label, fix)
+        # a heading that cliche-header or how-we-header already caught is
+        # counted once, unless .deslop.json turned that rule off
+        named = {f.start for f in self.findings if f.rule in ("cliche-header", "how-we-header") and not P.suppressed(f.rule, self.config)}
+        self.findings = [f for f in self.findings if not (f.rule == "wh-heading" and f.start in named)]
         wh = {}
         for f in self.findings:
             if f.rule == "wh-heading":
