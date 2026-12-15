@@ -176,6 +176,15 @@ class HitchedDensity(unittest.TestCase):
 
 
 class WhHeading(unittest.TestCase):
+    def test_html_question_with_inline_markup_quiet(self):
+        self.assertNotIn("wh-heading", fired("<h2>What is <code>x</code>?</h2>\n\nBody."))
+
+    def test_html_statement_with_inline_markup_fires(self):
+        self.assertIn("wh-heading", fired("<h2>What <code>x</code> holds</h2>\n\nBody."))
+
+    def test_question_after_the_closing_tag_does_not_exempt(self):
+        self.assertIn("wh-heading", fired("<h2>What it does</h2> <p>Is it fast? <b>yes</b></p>"))
+
     def test_heading_caught_by_an_older_rule_counts_once(self):
         for text in ("## What changed\n\nBody.", "## How we tested it\n\nBody."):
             with self.subTest(text=text):

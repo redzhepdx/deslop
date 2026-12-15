@@ -18,9 +18,10 @@ I = re.IGNORECASE
 
 # a Markdown or HTML heading whose text opens with What/How/Why/When/Where,
 # after an optional section number, &nbsp; or span markup. "How to ...",
-# contractions ("What's new") and headings ending in "?" are left alone.
+# contractions ("What's new") and headings ending in "?" (inline markup such
+# as <code> allowed before it, the closing </hN> not crossed) are left alone.
 WH_HEADING = (r"^(?:#{1,6}[ \t]+|<h[1-6][^>]*>)(?:<[^>]+>|&nbsp;|&#160;|\s)*(?:\d+(?:\.\d+)*\.?(?:<[^>]+>|&nbsp;|&#160;|\s)+)?"
-              r"(?:what|how|why|when|where)\b(?!['\u2019])(?!\s+to\b)(?![^\n<]*\?\s*(?:<|$))")
+              r"(?:what|how|why|when|where)\b(?!['\u2019])(?!\s+to\b)(?!(?:[^\n<]|<(?!/h[1-6])[^>\n]*>)*\?\s*(?:<|$))")
 
 # sentence start: beginning of block, or after a sentence terminator and a
 # space. the script only knew ". "; ! and ? are added on purpose.
