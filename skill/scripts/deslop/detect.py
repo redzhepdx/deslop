@@ -158,7 +158,7 @@ class Detector:
         wh = {}
         for f in self.findings:
             if f.rule == "wh-heading":
-                wh.setdefault(re.search(r"(what|how|why|when|where)", f.text.split(">")[-1] if "<" in f.text else f.text.lstrip("# \t"), re.I).group(1).lower(), []).append(f)
+                wh.setdefault(re.search(f"({R.WH_WORDS})", f.text.split(">")[-1] if "<" in f.text else f.text.lstrip("# \t"), re.I).group(1).lower(), []).append(f)
         for w, fs in wh.items():
             if len(fs) >= 2:
                 self.add("wh-heading-repeat", "structural", 3, f"{len(fs)} headings open with '{w.capitalize()}'", "name each section; sibling headings with one opening read as a template", fs[0].start, fs[0].end, fs[0].text)
