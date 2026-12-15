@@ -187,6 +187,14 @@ class WhHeading(unittest.TestCase):
         self.assertIn("wh-heading-repeat", got)
 
 
+class TradeoffTail(unittest.TestCase):
+    def test_plain_without_losing_and_at_no_cost_quiet(self):
+        for text in ("Sort the rows by date, without losing the original order.",
+                     "The museum is open to students, at no cost."):
+            with self.subTest(text=text):
+                self.assertNotIn("tradeoff-tail", fired(text))
+
+
 class RuleExamples(unittest.TestCase):
     def test_every_rule_has_an_example(self):
         have = {k.split(":caption")[0] for k in all_examples()}
