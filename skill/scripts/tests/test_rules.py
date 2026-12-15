@@ -217,6 +217,12 @@ class WhHeading(unittest.TestCase):
             list(pat.finditer(text))
             self.assertLess(time.perf_counter() - t, 0.5)
 
+    def test_path_heading_from_diff_comments_quiet(self):
+        for text in ("## where.py line 3\n\nA comment.", "## when/util.ts line 9\n\nA comment.",
+                     "## how-to-build.sh line 4\n\nA comment."):
+            with self.subTest(text=text):
+                self.assertNotIn("wh-heading", fired(text))
+
     def test_question_after_the_closing_tag_does_not_exempt(self):
         self.assertIn("wh-heading", fired("<h2>What it does</h2> <p>Is it fast? <b>yes</b></p>"))
 
