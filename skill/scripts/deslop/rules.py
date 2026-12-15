@@ -27,7 +27,7 @@ I = re.IGNORECASE
 # (inline markup such as <code> allowed before it, the closing </hN> not
 # crossed) are left alone.
 WH_WORDS = "what|how|why|when|where"
-WH_HEADING = (r"(?:^#{1,6}[ \t]+|(?:^\s*|(?<=>)\s*)<h[1-6][^>]*>)(?:<(?!/?h[1-6])[^>]+>|&nbsp;|&#160;|\s)*(?:\d+(?:\.\d+)*\.?(?:<(?!/?h[1-6])[^>]+>|&nbsp;|&#160;|\s)+)?"
+WH_HEADING = (r"(?:^#{1,6}[ \t]|(?:^\s*|(?<=>)\s*)<h[1-6][^>]*>)(?:<(?!/?h[1-6])[^>]+>|&nbsp;|&#160;|\s)*(?:\d+(?:\.\d+)*\.?(?:<(?!/?h[1-6])[^>]+>|&nbsp;|&#160;|\s)+)?"
               r"(?:" + WH_WORDS + r")\b(?![./'\u2019-])(?!\s+to\b)(?!(?:[^\n<]|<(?!/?h[1-6])[^>\n]*>)*\?\s*(?:<|$))")
 
 # sentence start: beginning of block, or after a sentence terminator and a

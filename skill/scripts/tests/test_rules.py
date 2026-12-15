@@ -223,6 +223,12 @@ class WhHeading(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertNotIn("wh-heading", fired(text))
 
+    def test_long_space_run_in_a_heading_is_fast(self):
+        import time
+        t = time.perf_counter()
+        fired("## " + " " * 20000 + "1" + " " * 20000 + "x")
+        self.assertLess(time.perf_counter() - t, 2.0)
+
     def test_question_after_the_closing_tag_does_not_exempt(self):
         self.assertIn("wh-heading", fired("<h2>What it does</h2> <p>Is it fast? <b>yes</b></p>"))
 
