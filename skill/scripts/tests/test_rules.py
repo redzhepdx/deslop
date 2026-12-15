@@ -200,6 +200,12 @@ class WhHeading(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertNotIn("wh-heading", fired(text))
 
+    def test_repeat_text_stays_the_same_when_a_heading_is_removed(self):
+        def text(src):
+            return [f.text for f in Detector(src).run().findings if f.rule == "wh-heading-repeat"]
+        self.assertEqual(text("## 1. What A\n\nx.\n\n## 2. What B\n\ny.\n\n## 3. What C\n\nz."),
+                         text("## 2. What B\n\ny.\n\n## 3. What C\n\nz."))
+
     def test_runs_of_heading_tags_are_fast(self):
         # tag runs stop at <hN>, so a page of bare or unclosed openers stays
         # linear. Time the pattern alone: the rest of the detector takes most
