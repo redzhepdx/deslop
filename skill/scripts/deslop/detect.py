@@ -9,7 +9,7 @@ import json
 import math
 import re
 import sys
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, replace
 
 import os
 
@@ -149,6 +149,12 @@ class Detector:
         # counted once, unless .deslop.json turned that rule off
         named = {f.start for f in self.findings if f.rule in ("cliche-header", "how-we-header") and not P.suppressed(f.rule, self.config)}
         self.findings = [f for f in self.findings if not (f.rule == "wh-heading" and f.start in named)]
+        # an HTML match starts with the indent and line break before <hN>;
+        # report it from the tag, on the heading's own line
+        for i, f in enumerate(self.findings):
+            k = len(f.text) - len(f.text.lstrip())
+            if f.rule == "wh-heading" and k:
+                self.findings[i] = replace(f, start=f.start + k, line=self.doc.line_of(f.start + k), text=f.text[k:])
         wh = {}
         for f in self.findings:
             if f.rule == "wh-heading":

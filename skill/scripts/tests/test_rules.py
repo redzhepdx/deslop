@@ -182,6 +182,35 @@ class WhHeading(unittest.TestCase):
     def test_html_statement_with_inline_markup_fires(self):
         self.assertIn("wh-heading", fired("<h2>What <code>x</code> holds</h2>\n\nBody."))
 
+    def test_html_heading_mid_block_fires(self):
+        page = "<main>\n<h1>Report</h1>\n<p>Frames.</p>\n<h2>What a capture holds</h2>\n<p>Depth.</p>\n<h2>What a model needs</h2>\n</main>"
+        got = fired(page)
+        self.assertIn("wh-heading", got)
+        self.assertIn("wh-heading-repeat", got)
+
+    def test_indented_html_heading_fires_on_its_own_line(self):
+        findings = [f for f in Detector("<p>Intro.</p>\n\n\t<h2>How it works</h2>\n<section>\n  <h2>What changed</h2>\n</section>").run().findings
+                    if f.rule == "wh-heading"]
+        self.assertEqual([f.line for f in findings], [3, 5])
+
+    def test_html_heading_quoted_in_markdown_quiet(self):
+        for text in ("| tag | example |\n|---|---|\n| h2 | <h2>How it works</h2> |",
+                     "<!-- <h2>How it was</h2> -->",
+                     "Write ``<h2>What `x` means</h2>`` for that."):
+            with self.subTest(text=text):
+                self.assertNotIn("wh-heading", fired(text))
+
+    def test_runs_of_heading_tags_are_fast(self):
+        # tag runs stop at <hN>, so a page of bare or unclosed openers stays
+        # linear. Time the pattern alone: the rest of the detector takes most
+        # of a second on these inputs, which leaves no headroom on slow CI.
+        import time
+        pat = re.compile(R.WH_HEADING, re.I)
+        for text in ("<h2>" * 20000, "<h2>How x " * 20000):
+            t = time.perf_counter()
+            list(pat.finditer(text))
+            self.assertLess(time.perf_counter() - t, 0.5)
+
     def test_question_after_the_closing_tag_does_not_exempt(self):
         self.assertIn("wh-heading", fired("<h2>What it does</h2> <p>Is it fast? <b>yes</b></p>"))
 

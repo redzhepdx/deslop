@@ -17,11 +17,15 @@ import re
 I = re.IGNORECASE
 
 # a Markdown or HTML heading whose text opens with What/How/Why/When/Where,
-# after an optional section number, &nbsp; or span markup. "How to ...",
-# contractions ("What's new") and headings ending in "?" (inline markup such
-# as <code> allowed before it, the closing </hN> not crossed) are left alone.
-WH_HEADING = (r"^(?:#{1,6}[ \t]+|<h[1-6][^>]*>)(?:<[^>]+>|&nbsp;|&#160;|\s)*(?:\d+(?:\.\d+)*\.?(?:<[^>]+>|&nbsp;|&#160;|\s)+)?"
-              r"(?:what|how|why|when|where)\b(?!['\u2019])(?!\s+to\b)(?!(?:[^\n<]|<(?!/h[1-6])[^>\n]*>)*\?\s*(?:<|$))")
+# after an optional section number, &nbsp; or span markup. An HTML heading
+# counts at the start of a block (indented or not) or right after another tag, since pages
+# rarely put blank lines between tags, so one after another tag in a table
+# cell, a blockquote or an HTML comment counts too. One quoted mid-sentence,
+# alone in a table cell or in inline code does not. "How to ...", contractions ("What's new") and headings ending in "?"
+# (inline markup such as <code> allowed before it, the closing </hN> not
+# crossed) are left alone.
+WH_HEADING = (r"(?:^#{1,6}[ \t]+|(?:^\s*|(?<=>)\s*)<h[1-6][^>]*>)(?:<(?!/?h[1-6])[^>]+>|&nbsp;|&#160;|\s)*(?:\d+(?:\.\d+)*\.?(?:<(?!/?h[1-6])[^>]+>|&nbsp;|&#160;|\s)+)?"
+              r"(?:what|how|why|when|where)\b(?!['\u2019])(?!\s+to\b)(?!(?:[^\n<]|<(?!/?h[1-6])[^>\n]*>)*\?\s*(?:<|$))")
 
 # sentence start: beginning of block, or after a sentence terminator and a
 # space. the script only knew ". "; ! and ? are added on purpose.
