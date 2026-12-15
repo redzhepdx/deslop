@@ -160,7 +160,8 @@ class Detector:
             if f.rule == "wh-heading":
                 wh.setdefault(re.search(f"({R.WH_WORDS})", f.text.split(">")[-1] if "<" in f.text else f.text.lstrip("# \t"), re.I).group(1).lower(), []).append(f)
         for w, fs in wh.items():
-            if len(fs) >= 2:
+            # disabling wh-heading in .deslop.json turns the repeat count off too
+            if len(fs) >= 2 and not P.suppressed("wh-heading", self.config):
                 self.add("wh-heading-repeat", "structural", 3, f"{len(fs)} headings open with '{w.capitalize()}'", "name each section; sibling headings with one opening read as a template", fs[0].start, fs[0].end, fs[0].text)
         ours = [(f.start, f.end) for f in self.findings if f.rule in C.OUR_CONTRAST_RULES]
         for name, pat in C.COMPILED:

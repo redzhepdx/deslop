@@ -214,6 +214,10 @@ class WhHeading(unittest.TestCase):
     def test_question_after_the_closing_tag_does_not_exempt(self):
         self.assertIn("wh-heading", fired("<h2>What it does</h2> <p>Is it fast? <b>yes</b></p>"))
 
+    def test_disabling_wh_heading_disables_the_repeat(self):
+        got = {f.rule for f in Detector("## What A\n\nx.\n\n## What B\n\ny.", config={"disable": ["wh-heading"]}).run().findings}
+        self.assertFalse(got & {"wh-heading", "wh-heading-repeat"})
+
     def test_heading_caught_by_an_older_rule_counts_once(self):
         for text in ("## What changed\n\nBody.", "## How we tested it\n\nBody."):
             with self.subTest(text=text):
