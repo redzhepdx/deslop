@@ -88,8 +88,15 @@ def human_baseline_rates():
     return out
 
 
+def empty_groups(rates):
+    return [name for name, r in rates.items() if not r["files"]]
+
+
 def write_human_baseline():
     rates = human_baseline_rates()
+    if empty_groups(rates):
+        print(f"no .txt files in voice/human-baseline/{{{','.join(empty_groups(rates))}}}/; not writing zeros", file=sys.stderr)
+        return 1
     os.makedirs(os.path.dirname(HUMAN_BASELINE_PATH), exist_ok=True)
     with open(HUMAN_BASELINE_PATH, "w", encoding="utf-8") as fh:
         json.dump(
@@ -108,6 +115,7 @@ def write_human_baseline():
     print(f"wrote {os.path.relpath(HUMAN_BASELINE_PATH, ROOT)}")
     for name, r in rates.items():
         print(f"  {name:6s} {r['rate_per_1k']:5.2f}/1k  ({r['findings']} findings, {r['words']} words, {r['files']} files)")
+    return 0
 
 
 # ------------------------------------------------------------------- gates
@@ -122,6 +130,9 @@ def gate_1_human_baseline():
         return False
     recorded = json.load(open(HUMAN_BASELINE_PATH, encoding="utf-8"))["rates"]
     current = human_baseline_rates()
+    if empty_groups(current):
+        print(f"  FAIL: no .txt files in voice/human-baseline/{{{','.join(empty_groups(current))}}}/")
+        return False
     ok = True
     for name, cur in current.items():
         rec = recorded.get(name, {}).get("rate_per_1k")
@@ -219,8 +230,7 @@ def gate_5_rule_examples():
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv == ["--write-human-baseline"]:
-        write_human_baseline()
-        return 0
+        return write_human_baseline()
     if argv:
         print("usage: gate.sh [--write-human-baseline]", file=sys.stderr)
         return 2

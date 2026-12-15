@@ -6,16 +6,16 @@
   },
   "rates": {
     "blog": {
-      "files": 0,
-      "words": 0,
-      "findings": 0,
-      "rate_per_1k": 0.0
+      "files": 38,
+      "words": 77884,
+      "findings": 646,
+      "rate_per_1k": 8.29
     },
     "paper": {
-      "files": 0,
-      "words": 0,
-      "findings": 0,
-      "rate_per_1k": 0.0
+      "files": 1,
+      "words": 12996,
+      "findings": 118,
+      "rate_per_1k": 9.08
     }
   }
 }
