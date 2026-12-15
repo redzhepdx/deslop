@@ -254,6 +254,13 @@ class TradeoffTail(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertNotIn("tradeoff-tail", fired(text))
 
+    def test_tail_with_a_number_quiet(self):
+        # the fix asks for a number; a tail that already gives one is fine
+        for text in ("The cache halves loads, at the cost of 2 GB per server.",
+                     "Backups run nightly, at a cost of $60 per year."):
+            with self.subTest(text=text):
+                self.assertNotIn("tradeoff-tail", fired(text))
+
     def test_long_run_without_a_stop_is_fast(self):
         # the tail is bounded, so a long run with no '.' or ';' stays linear
         import time
