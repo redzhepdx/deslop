@@ -194,6 +194,13 @@ class TradeoffTail(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertNotIn("tradeoff-tail", fired(text))
 
+    def test_long_run_without_a_stop_is_fast(self):
+        # the tail is bounded, so a long run with no '.' or ';' stays linear
+        import time
+        t = time.perf_counter()
+        fired(", at a fraction of the cost" + " " * 40000 + "x;y")
+        self.assertLess(time.perf_counter() - t, 2.0)
+
 
 class RuleExamples(unittest.TestCase):
     def test_every_rule_has_an_example(self):
