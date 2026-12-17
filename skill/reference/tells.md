@@ -155,7 +155,7 @@ a comma and a conjunction. It's the written form of the "X, Y" habit. Split them
     you". Performed candor. Humanizing prompts generate these, so they now
     read as generated.
 
-23c. **Derivation in prose.** [discourse] Showing the arithmetic that produced a figure: "About 99 kilos of flour a morning: 600 loaves, 150 grams each, plus a tenth for trim and waste." Every step is correct and the reader has stopped reading. Working memory holds about four chunks, according to [Cowan 2001](https://philpapers.org/rec/COWTMN). A derivation spends all four before the sentence reaches its point.
+23n. **Derivation in prose.** [discourse] Showing the arithmetic that produced a figure: "About 99 kilos of flour a morning: 600 loaves, 150 grams each, plus a tenth for trim and waste." Every step is correct and the reader has stopped reading. Working memory holds about four chunks, according to [Cowan 2001](https://philpapers.org/rec/COWTMN). A derivation spends all four before the sentence reaches its point.
    - Before: as above.
    - After: "The morning bake uses about 99 kilos of flour."
    - The result is the claim. The derivation belongs in a footnote, a table, or a figure the reader can choose to look at. Spelled-out numerals cost the same as digits, so "a tenth" counts against the sentence cap the same way 0.1 would. Where the derivation really is the point, give it its own display block outside the sentence.
@@ -482,7 +482,11 @@ subject, give the script's output a name, and say what the link opens.
    - Before: "A demo of the leak and our leak test."
    - After: "A demo of how the encoder leaks the next scene into the frames before a cut, and the test we use to measure it."
 
-27ac. **Same fact in several sections.** [discourse] In a long document, the overview, the method, the results and the limitations each restate one fact, often with the same number. Each repeat reads as padding, and it spends space a page limit can't spare. State the fact where the reader needs it and cut the other copies, or point back to it. An abstract, introduction and conclusion summarize on purpose, but body sections shouldn't restate each other. When a document has to shrink, cut repeats before anything that's said only once.
+27ac. **Trailing tradeoff clause.** [grammatical] A sentence makes its claim, then tacks on a comma and a reassurance about cost: "at a cost a game can afford", "at a fraction of the price", "without sacrificing quality", "with negligible overhead". The tail sounds like a pitch and carries no number. The checker flags it (`tradeoff-tail`). State the cost as its own sentence with the measured figure, or cut it.
+  - Before: "Per-layer codecs store the data far smaller than general-purpose coders, at a cost a game can afford."
+  - After: "Per-layer codecs store the data far smaller than general-purpose coders. On one CPU thread they encode about as fast as zstd."
+
+27ad. **Same fact in several sections.** [discourse] In a long document, the overview, the method, the results and the limitations each restate one fact, often with the same number. Each repeat reads as padding, and it spends space a page limit can't spare. State the fact where the reader needs it and cut the other copies, or point back to it. An abstract, introduction and conclusion summarize on purpose, but body sections shouldn't restate each other. When a document has to shrink, cut repeats before anything that's said only once.
    - Before: the staffing section says "The second oven runs from 6 to 10 a.m.", and the schedule and risks sections say it again.
    - After: the schedule section says it once, and the risks section says "if the second oven is down during its morning run".
 
@@ -496,7 +500,7 @@ prompts actually produce.
 followed." It's sermon rhythm with no thought behind it. Human rhythm
 bounces between a fragment, a long subordinated sentence and a flat
 declarative. The repair for monotone medium sentences is variation, not
-shortness.
+shortness. The checker flags three or more short declaratives in a row (`staccato-run`); a sentence that is mostly inline code breaks the run.
    - Before: "The menu changed. Orders fell. Panic followed."
    - After: "When the menu changed, weekday orders dropped by a third. The panic was predictable."
 

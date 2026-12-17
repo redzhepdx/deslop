@@ -16,6 +16,20 @@ import re
 
 I = re.IGNORECASE
 
+# a Markdown or HTML heading whose text opens with What/How/Why/When/Where,
+# after an optional section number, &nbsp; or span markup. An HTML heading
+# counts at the start of a block (indented or not) or right after another tag, since pages
+# rarely put blank lines between tags, so one after another tag in a table
+# cell, a blockquote or an HTML comment counts too. One quoted mid-sentence,
+# alone in a table cell or in inline code does not. A file name such as "where.py" or
+# "how-to-build.sh" in the "## <path> line <n>" headings diff_comments.py
+# writes is not a wh-word. "How to ...", contractions ("What's new") and headings ending in "?"
+# (inline markup such as <code> allowed before it, the closing </hN> not
+# crossed) are left alone.
+WH_WORDS = "what|how|why|when|where"
+WH_HEADING = (r"(?:^#{1,6}[ \t]|(?:^\s*|(?<=>)\s*)<h[1-6][^>]*>)(?:<(?!/?h[1-6])[^>]+>|&nbsp;|&#160;|\s)*(?:\d+(?:\.\d+)*\.?(?:<(?!/?h[1-6])[^>]+>|&nbsp;|&#160;|\s)+)?"
+              r"(?:" + WH_WORDS + r")\b(?![./'\u2019-])(?!\s+to\b)(?!(?:[^\n<]|<(?!/?h[1-6])[^>\n]*>)*\?\s*(?:<|$))")
+
 # sentence start: beginning of block, or after a sentence terminator and a
 # space. the script only knew ". "; ! and ? are added on purpose.
 SS = r"(?:^|(?<=[.!?] ))"
@@ -274,6 +288,7 @@ PATTERNS = [
     ("one-x-verbs", "structural", 2, "'One X verbs Y' pitch opener", "say who does what; drop the 'One X' framing", SS + r"One (?!of\b|or\b|more\b)[a-z]+ [a-z]+s\b", 0, "block"),
     ("a-x-that-y", "structural", 2, "'A X that Ys ...' subject opener", "name the actor and say what it does: 'Each step checks ...'", SS + r"An? [a-z]+ that [a-z]+s\b", 0, "block"),
     ("trailing-descriptor", "grammatical", 2, "trailing descriptor fragment after a comma", "give the tail its own verb and sentence, or cut it", r", (one [a-z]+ at a time|[a-z]+ by [a-z]+|[a-z]+ed and [a-z]+ed)(?=[.;]?\s*$|[.;] )", 0, "block"),
+    ("tradeoff-tail", "grammatical", 2, "trailing cost/tradeoff clause after a comma", "state the cost as its own sentence with a number, or cut it", r", (at (a|the|little|any) (small |low |modest |fraction of the |reasonable |affordable )?(cost|price|expense|fraction)\b|without (sacrificing|compromising|giving up)\b|with (no|minimal|little|negligible) (overhead|cost|loss)\b)[^.;\d]{0,200}(?=[.;]?\s*$|[.;] )", I, "block"),
     ("formulaic-transition", "structural", 2, "formulaic transition", "cut it, or use a plain link", SS + r"(Additionally|Moreover|Furthermore),", 0, "block"),
     # british spellings read as model output in US-English prose. listed
     # stems, not a generic -ise ending, which would hit "promise" and "wise".
@@ -286,6 +301,7 @@ PATTERNS = [
     ("colon-title", "structural", 2, "slogan: subtitle heading", "drop the slogan half; name the subject plainly", r"^#{1,6} [^:\n]{2,40}: \S", 0, "heading"),
     ("cliche-header", "structural", 2, "cliche header", "specific title or no header", r"^#{1,6} +(overview|key takeaways?|next steps|what changed|conclusion|final thoughts|(challenges and )?future outlook|key statistics|introduction)\s*$", I, "heading"),
     ("how-we-header", "structural", 2, "how-we header", "name the actual content; specific title or no header", r"^#{1,6} +(how (we|i)|the (road|journey) to)\b", I, "heading"),
+    ("wh-heading", "structural", 2, "heading opens with a wh-word", "name the section instead (e.g. 'Contents of ...', '... requirements'); a heading that ends in '?' is exempt", WH_HEADING, I, "block"),
     ("date-in-prose", "structural", 1, "date in prose", "drop the date; state the fact or link the ticket", r"\b(19|20)[0-9]{2}-[0-1][0-9]-[0-3][0-9]\b", 0, "block"),
     # a ticket reads as its id, with the url in the link target: [TIK-1234](url)
     ("ticket-url", "structural", 2, "ticket link shown as a url", "show only the ticket id and put the url in the link: [TIK-1234](url)", r"https?://[^\s)\]]*(/browse/[A-Z][A-Z0-9]+-[0-9]+|/issues?/[A-Za-z0-9-]+|/pull/[0-9]+|selectedIssue=[A-Z][A-Z0-9]+-[0-9]+)", 0, "block"),
@@ -368,12 +384,21 @@ FRESH_SUBJECT_BREAK = frozenset(
 # dressed as paragraphs.
 ORDINALS = {w: i for i, w in enumerate(
     "first second third fourth fifth sixth seventh eighth ninth tenth".split(), 1)}
+_ORD_WORD = r"(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|1st|2nd|3rd|[4-9]th|10th)"
+# an ordinal at the start of any sentence or list item counts as a member
+# already met
+ORDINAL_START = re.compile(rf"^(?:the\s+)?({_ORD_WORD})(?:ly)?\b", I)
+# a paragraph opener only counts when a list frame follows: "Third,",
+# "The third is|was|are|one", "Next,", "The next is|one". "The third time
+# I tried" and "The 19th century" are ordinary prose.
 ORDINAL_OPENER = re.compile(
-    r"^(?:the\s+)?(first(?:ly)?|second(?:ly)?|third(?:ly)?|fourth|fifth|sixth|seventh|eighth|ninth|tenth|next|\d{1,2}(?:st|nd|rd|th))\b", I)
+    rf"^(?:(?:the\s+)?(?P<w>{_ORD_WORD}|next)\s+(?:is|was|are|one)\b|(?P<c>{_ORD_WORD}|next)(?:ly)?\s*,)", I)
 
 # staccato run: 3+ consecutive short declaratives (9 words or fewer, one at
 # seven or fewer). monotone-rhythm only sees sentences of 8+ words. A
-# sentence with inline code breaks the run: a command reference reads fine.
+# sentence that is mostly inline code (over a quarter of its characters)
+# breaks a run: a command reference reads fine.
+STACCATO_CODE_SHARE = 0.25
 STACCATO_MAX = 9
 STACCATO_RUN = 3
 
@@ -382,6 +407,8 @@ STACCATO_RUN = 3
 CLOSING_STOP = frozenset(
     "a an the and or of to in on for with from by at as is are was were be it its their our my your this that these those "
     "which who we i you they what how why when where about into over under than then also not no".split())
+# a quoted string right after one of these is a UI label ("click "Save""), not a term
+UI_VERB_BEFORE = re.compile(r"\b(?:click|select|press|choose|tap)(?:\s+(?:on|the))*\s*$", I)
 CLOSING_DEF_CUE = re.compile(r"\(|[\"\u201c]|\bcalled\b|\bknown as\b|\bmeans?\b|\bi\.e\.|\bdefined\b|:|\u2014|\bis (?:a|an|the)\b", I)
 
 # afterthought tail (tells.md 27u): a sentence of seven words or fewer,
@@ -519,7 +546,7 @@ FIX_SCOPE = {
                   "fact-dense-paragraph", "afterthought-tail", "pointer-tail", "mirror-pair", "group-tail",
                   "symmetric-bullets", "italic-subtitle", "tagline-subtitle", "pr-results-table", "pr-untracked-open-item"},
     "document": {"colon-splice", "semicolon-chain", "authorless", "no-hedges", "flat-rhythm", "dash-budget",
-                 "participial-rate", "even-section-weight", "thematic-breaks", "rule-of-three",
+                 "participial-rate", "even-section-weight", "thematic-breaks", "wh-heading-repeat", "rule-of-three",
                  "contrast-habit", "name-drift", "overused", "every-habit", "llm-adverb", "pr-length", "pr-number-dense"},
 }
 

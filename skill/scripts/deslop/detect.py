@@ -9,7 +9,7 @@ import json
 import math
 import re
 import sys
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, replace
 
 import os
 
@@ -145,6 +145,24 @@ class Detector:
         for rid, layer, sev, label, fix, pat, scope in self._compiled:
             blocks = headings if scope == "heading" else (d.prose_blocks if scope == "prose" else d.blocks)
             self.scan(blocks, pat, rid, layer, sev, label, fix)
+        # a heading that cliche-header or how-we-header already caught is
+        # counted once, unless .deslop.json turned that rule off
+        named = {f.start for f in self.findings if f.rule in ("cliche-header", "how-we-header") and not P.suppressed(f.rule, self.config)}
+        self.findings = [f for f in self.findings if not (f.rule == "wh-heading" and f.start in named)]
+        # an HTML match starts with the indent and line break before <hN>;
+        # report it from the tag, on the heading's own line
+        for i, f in enumerate(self.findings):
+            k = len(f.text) - len(f.text.lstrip())
+            if f.rule == "wh-heading" and k:
+                self.findings[i] = replace(f, start=f.start + k, line=self.doc.line_of(f.start + k), text=f.text[k:])
+        wh = {}
+        for f in self.findings:
+            if f.rule == "wh-heading":
+                wh.setdefault(re.search(f"({R.WH_WORDS})", f.text.split(">")[-1] if "<" in f.text else f.text.lstrip("# \t"), re.I).group(1).lower(), []).append(f)
+        for w, fs in wh.items():
+            # disabling wh-heading in .deslop.json turns the repeat count off too
+            if len(fs) >= 2 and not P.suppressed("wh-heading", self.config):
+                self.add("wh-heading-repeat", "structural", 3, f"{len(fs)} headings open with '{w.capitalize()}'", "name each section; sibling headings with one opening read as a template", fs[0].start, fs[0].end, w)
         ours = [(f.start, f.end) for f in self.findings if f.rule in C.OUR_CONTRAST_RULES]
         for name, pat in C.COMPILED:
             for b in d.blocks:
@@ -486,7 +504,7 @@ class Detector:
         for b in blocks:
             if b.kind != "paragraph":
                 continue
-            lens = [99 if _code_share(t) > 0.4 else len(t.split()) for t in sentences(b.text)]
+            lens = [99 if _code_share(t) > R.STACCATO_CODE_SHARE else len(t.split()) for t in sentences(b.text)]
             n = R.STACCATO_RUN
             for i in range(len(lens) - n + 1):
                 win = lens[i:i + n]
@@ -495,24 +513,31 @@ class Detector:
                     break
 
         # ordinal openers: a gap in the count, and a run of parallel openers
+        def ordinal(word):
+            word = re.sub(r"ly$", "", word.lower())
+            return R.ORDINALS.get(word) or int(re.match(r"\d+", word).group(0))
+
         seen, gap_done, run, prev = set(), False, 0, None
         for b in blocks:
-            if b.kind != "paragraph":
+            if b.kind not in ("paragraph", "item"):
                 prev = None
                 continue
-            m = R.ORDINAL_OPENER.match(b.text.strip())
-            word = m.group(1).lower() if m else ""
+            m = R.ORDINAL_OPENER.match(b.text.strip()) if b.kind == "paragraph" else None
+            word = (m.group("w") or m.group("c")).lower() if m else ""
             if word == "next":
                 n = max(seen) + 1 if seen else 0
-            elif word:
-                n = R.ORDINALS.get(re.sub(r"ly$", "", word)) or int(re.match(r"\d+", word).group(0))
             else:
-                n = 0
+                n = ordinal(word) if word else 0
             if n and n > 1 and (n - 1) not in seen and not gap_done:
                 gap_done = True
                 self.add("ordinal-gap", "structural", 3, f"paragraph opens on ordinal {n} with no earlier {n - 1}", "number the earlier ones too, or drop the ordinals and say what each paragraph is about", b.start, b.end, b.text[:40])
-            if n:
-                seen.add(n)
+            for t in sentences(re.sub(r"^\s*(?:[-*+]|\d+[.)])\s+", "", b.text)):
+                m = R.ORDINAL_START.match(t.strip())
+                if m:
+                    seen.add(ordinal(m.group(1)))
+            if b.kind != "paragraph":
+                prev = None
+                continue
             toks = re.findall(r"[A-Za-z0-9']+", b.text)[:3]
             tpl = tuple("ORD" if (t.lower() in R.ORDINALS or re.fullmatch(r"\d+(st|nd|rd|th)", t.lower())) else t.lower() for t in toks)
             if len(tpl) == 3 and tpl == prev:
@@ -529,18 +554,22 @@ class Detector:
                 break
             tail.append(b)
         tail.reverse()
-        if not tail or len(body_prefix := [b for b in blocks if b.start < tail[0].start and b.kind == 'paragraph']) < 2:
+        if not tail or sum(b.start < tail[0].start and b.kind == 'paragraph' for b in blocks) < 2:
             return
         body = [b for b in blocks if b.start < tail[0].start]
         body_text = " ".join(b.text for b in body).lower()
-        words = re.findall(r"[a-z][a-z'-]*", body_text)
+        word_re = r"[^\W\d_](?:[^\W\d_]|['\u2019-])*"
+
+        def stem(w):
+            return re.sub(r"['\u2019]s$", "", w).rstrip("s")
+
         count = {}
-        for w in words:
-            count[w.rstrip("s")] = count.get(w.rstrip("s"), 0) + 1
+        for w in re.findall(word_re, body_text):
+            count[stem(w)] = count.get(stem(w), 0) + 1
         sents = sentences(body_text)
 
         def undefined(w):
-            k = w.rstrip("s")
+            k = stem(w)
             if count.get(k, 0) == 0:
                 return True
             if count[k] == 1:
@@ -548,15 +577,18 @@ class Detector:
             return False
 
         for b in tail:
-            toks = re.findall(r"[A-Za-z][A-Za-z'-]*", b.text)
+            toks = re.findall(word_re, b.text)
             low = [t.lower() for t in toks]
             terms = []  # (phrase, content words)
-            for q in re.findall(r"[\"\u201c]([^\"\u201d]+)[\"\u201d]", b.text):
-                terms.append((q, [w for w in re.findall(r"[a-z]+", q.lower()) if w not in R.CLOSING_STOP]))
+            for qm in re.finditer(r"[\"\u201c]([^\"\u201d]+)[\"\u201d]", b.text):
+                if R.UI_VERB_BEFORE.search(b.text[:qm.start()]):
+                    continue  # a button or key label, not a coined term
+                q = qm.group(1)
+                terms.append((q, [w for w in re.findall(word_re, q.lower()) if w not in R.CLOSING_STOP]))
             for i, t in enumerate(low):
                 if t in ("our", "its", "their", "my"):
                     np = []
-                    for u in low[i + 1:i + 4]:
+                    for u in low[i + 1:i + 3]:
                         if u in R.CLOSING_STOP:
                             break
                         np.append(u)

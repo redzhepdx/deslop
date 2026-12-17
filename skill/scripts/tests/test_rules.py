@@ -103,6 +103,52 @@ class SelfDescriptionTail(unittest.TestCase):
                 self.assertNotIn("afterthought-tail", fired(text))
 
 
+class StaccatoCode(unittest.TestCase):
+    def test_command_reference_run_quiet(self):
+        t = "List the stops with `bus stops`. Show the routes with `bus routes`. Clear the old log with `bus clear`."
+        self.assertNotIn("staccato-run", fired(t))
+
+    def test_prose_with_one_small_code_span_fires(self):
+        t = "Merge the file within the appropriate `env-*` repo. This will create the cluster. It takes a while."
+        self.assertIn("staccato-run", fired(t))
+
+
+class OrdinalGap(unittest.TestCase):
+    def test_ordinary_ordinals_quiet(self):
+        for text in ("We had two reasons. First, rent rose.\n\nSecond, the commute grew.",
+                     "The 19th century saw a boom in rail travel across the region.",
+                     "The third time I tried the route, the bus came early.",
+                     "The tenth anniversary of the depot fell on a Sunday.",
+                     "1. Open the depot.\n2. Check the buses.\n3. Count the keys.\n\nThe third step takes the longest.",
+                     "- First, open the depot.\n- Second, check the buses.\n\nThird, count the keys."):
+            with self.subTest(text=text):
+                self.assertNotIn("ordinal-gap", fired(text))
+
+    def test_framed_gap_fires(self):
+        for text in ("The depot opens at six.\n\nThe third is the late shift, which ends near midnight.",
+                     "The depot opens at six.\n\nThird, the late shift ends near midnight."):
+            with self.subTest(text=text):
+                self.assertIn("ordinal-gap", fired(text))
+
+
+class UndefinedClosingTerm(unittest.TestCase):
+    BODY = "The team and caf\u00e9 lend tools to members on weekends. A volunteer logs each loan in the loan log by the door. The team checks the loan log by hand. The caf\u00e9 opens early.\n\nThe talk covers:\n\n- "
+
+    def test_known_terms_quiet(self):
+        for item in ("How our team's loan log works.",
+                     "A demo of our loan log weekly.",
+                     'Click "Reserve" to hold a drill.',
+                     "Press \u201cSave\u201d once the log is full.",
+                     "Our caf\u00e9 on weekends."):
+            with self.subTest(item=item):
+                self.assertNotIn("undefined-closing-term", fired(self.BODY + item))
+
+    def test_coined_terms_fire(self):
+        for item in ("A demo of our leak test.", 'A demo of the "mosaic" check.', "Our croissant tour."):
+            with self.subTest(item=item):
+                self.assertIn("undefined-closing-term", fired(self.BODY + item))
+
+
 class HitchedDensity(unittest.TestCase):
     """hitched-which and hitched-while count only when a document leans on them."""
 
@@ -127,6 +173,100 @@ class HitchedDensity(unittest.TestCase):
         got = fired(self.FILLER + " " + self.HITCHED + self.FILLER)
         self.assertIn("hitched-which", got)
         self.assertIn("hitched-while", got)
+
+
+class WhHeading(unittest.TestCase):
+    def test_html_question_with_inline_markup_quiet(self):
+        self.assertNotIn("wh-heading", fired("<h2>What is <code>x</code>?</h2>\n\nBody."))
+
+    def test_html_statement_with_inline_markup_fires(self):
+        self.assertIn("wh-heading", fired("<h2>What <code>x</code> holds</h2>\n\nBody."))
+
+    def test_html_heading_mid_block_fires(self):
+        page = "<main>\n<h1>Report</h1>\n<p>Frames.</p>\n<h2>What a capture holds</h2>\n<p>Depth.</p>\n<h2>What a model needs</h2>\n</main>"
+        got = fired(page)
+        self.assertIn("wh-heading", got)
+        self.assertIn("wh-heading-repeat", got)
+
+    def test_indented_html_heading_fires_on_its_own_line(self):
+        findings = [f for f in Detector("<p>Intro.</p>\n\n\t<h2>How it works</h2>\n<section>\n  <h2>What changed</h2>\n</section>").run().findings
+                    if f.rule == "wh-heading"]
+        self.assertEqual([f.line for f in findings], [3, 5])
+
+    def test_html_heading_quoted_in_markdown_quiet(self):
+        for text in ("| tag | example |\n|---|---|\n| h2 | <h2>How it works</h2> |",
+                     "<!-- <h2>How it was</h2> -->",
+                     "Write ``<h2>What `x` means</h2>`` for that."):
+            with self.subTest(text=text):
+                self.assertNotIn("wh-heading", fired(text))
+
+    def test_repeat_text_stays_the_same_when_a_heading_is_removed(self):
+        def text(src):
+            return [f.text for f in Detector(src).run().findings if f.rule == "wh-heading-repeat"]
+        self.assertEqual(text("## 1. What A\n\nx.\n\n## 2. What B\n\ny.\n\n## 3. What C\n\nz."),
+                         text("## 2. What B\n\ny.\n\n## 3. What C\n\nz."))
+
+    def test_runs_of_heading_tags_are_fast(self):
+        # tag runs stop at <hN>, so a page of bare or unclosed openers stays
+        # linear. Time the pattern alone: the rest of the detector takes most
+        # of a second on these inputs, which leaves no headroom on slow CI.
+        import time
+        pat = re.compile(R.WH_HEADING, re.I)
+        for text in ("<h2>" * 20000, "<h2>How x " * 20000):
+            t = time.perf_counter()
+            list(pat.finditer(text))
+            self.assertLess(time.perf_counter() - t, 0.5)
+
+    def test_path_heading_from_diff_comments_quiet(self):
+        for text in ("## where.py line 3\n\nA comment.", "## when/util.ts line 9\n\nA comment.",
+                     "## how-to-build.sh line 4\n\nA comment."):
+            with self.subTest(text=text):
+                self.assertNotIn("wh-heading", fired(text))
+
+    def test_long_space_run_in_a_heading_is_fast(self):
+        import time
+        t = time.perf_counter()
+        fired("## " + " " * 20000 + "1" + " " * 20000 + "x")
+        self.assertLess(time.perf_counter() - t, 2.0)
+
+    def test_question_after_the_closing_tag_does_not_exempt(self):
+        self.assertIn("wh-heading", fired("<h2>What it does</h2> <p>Is it fast? <b>yes</b></p>"))
+
+    def test_disabling_wh_heading_disables_the_repeat(self):
+        got = {f.rule for f in Detector("## What A\n\nx.\n\n## What B\n\ny.", config={"disable": ["wh-heading"]}).run().findings}
+        self.assertFalse(got & {"wh-heading", "wh-heading-repeat"})
+
+    def test_heading_caught_by_an_older_rule_counts_once(self):
+        for text in ("## What changed\n\nBody.", "## How we tested it\n\nBody."):
+            with self.subTest(text=text):
+                self.assertNotIn("wh-heading", fired(text))
+
+    def test_disabling_the_older_rule_keeps_the_wh_heading(self):
+        got = [f.rule for f in Detector("## What changed\n\nx.\n\n## What we kept\n\ny.", config={"disable": ["cliche-header"]}).run().findings]
+        self.assertEqual(got.count("wh-heading"), 2)
+        self.assertIn("wh-heading-repeat", got)
+
+
+class TradeoffTail(unittest.TestCase):
+    def test_plain_without_losing_and_at_no_cost_quiet(self):
+        for text in ("Sort the rows by date, without losing the original order.",
+                     "The museum is open to students, at no cost."):
+            with self.subTest(text=text):
+                self.assertNotIn("tradeoff-tail", fired(text))
+
+    def test_tail_with_a_number_quiet(self):
+        # the fix asks for a number; a tail that already gives one is fine
+        for text in ("The cache halves loads, at the cost of 2 GB per server.",
+                     "Backups run nightly, at a cost of $60 per year."):
+            with self.subTest(text=text):
+                self.assertNotIn("tradeoff-tail", fired(text))
+
+    def test_long_run_without_a_stop_is_fast(self):
+        # the tail is bounded, so a long run with no '.' or ';' stays linear
+        import time
+        t = time.perf_counter()
+        fired(", at a fraction of the cost" + " " * 40000 + "x;y")
+        self.assertLess(time.perf_counter() - t, 2.0)
 
 
 class RuleExamples(unittest.TestCase):
