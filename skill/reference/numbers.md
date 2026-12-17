@@ -31,13 +31,15 @@ does. The discipline is selection, not deletion.
   the document entirely loses data. A spec, a results doc or a postmortem
   keeps the measured value and puts no "about" on it. There an
   `over-precise-pct` finding on a measured value stays open.
-- Outside a spec or results doc, implementation counts such as tokens
-  per step or cache entries, and narrow ranges a reader won't act on, make
-  a paragraph look precise without telling anything. Say what the count
-  means: "the cache holds 4,096 entries" becomes "the cache holds about a
-  day of lookups". Or give one rounded figure: "about 55 ms" for a range
-  of 54 to 57 ms. If someone will reproduce the work, the exact values go
-  in a table or an appendix.
+- Outside a spec, a results doc or a postmortem, implementation counts
+  such as tokens per step or cache entries, and narrow ranges a reader
+  won't act on, make a paragraph look precise without telling anything.
+  Say what the count means when the source tells you. If the source says
+  its 4,096 cache entries cover a day of lookups, write "the cache holds a
+  day of lookups". Don't work out a meaning the source doesn't give. A
+  narrow range can become one rounded figure: "about 55 ms" for 54 to
+  57 ms. The exact value still goes in a table, an appendix or a linked
+  source. With none of those, keep it in the sentence next to its meaning.
 - A derived number gets no more significant figures than its least precise
   input. "About 3,482" is a contradiction. Pick the hedge or the precision.
 - Let the table hold the values while the prose names the takeaway. Don't

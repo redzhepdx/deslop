@@ -22,7 +22,7 @@ asks for it. The report stays one or two lines.
 - [ ] Nothing is defined by what it isn't ("it's X, not Y", "isn't X, it's Y", negated headings), and there's no manufactured foil in the affirmative forms either ("X rather than Y", "as opposed to Y"). A foil stays only when Y was a real option, a rejected decision, or a live misconception. When the source's own claim is a contrast, keep it once and state it plainly
 - [ ] No correction residue: after a revision, nothing denies a claim that only an earlier draft or the conversation made ("X doesn't use Y" left over from a draft that said it did). State the current fact
 - [ ] No sentence paraphrases itself, and no stubby echo sentence ("That takes preferences.") restates the claim before it
-- [ ] In text for readers outside the team, every term the team coined is defined where it first appears, or replaced by what it means. Nothing points back to a thing the text never named ("that pass")
+- [ ] Except in a short note to people who share the context, every term the team coined is defined where it first appears, or replaced by what it means. Nothing points back to a thing the text never named ("that pass")
 - [ ] In a long document, body sections don't restate each other's facts
 - [ ] A newcomer reads each sentence once: no sentence juggles several of the page's own terms or explains a distinction nobody asked about
 - [ ] No mirror pairs: a sentence followed by its inverse on the same frame ("...less on a likely outcome. An unlikely one costs more."). Keep one side, or both in one sentence when the contrast is the point
